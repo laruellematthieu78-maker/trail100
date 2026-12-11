@@ -27,6 +27,7 @@ Dans Repères → Réglages :
 
 - **Exporter une sauvegarde** crée un fichier `.json` avec toute ta progression.
 - **Importer une sauvegarde** la recharge, sur le même appareil ou sur un autre.
+- **Lien d’import** : colle un lien d’import pour charger une progression d’un coup. Sur iPhone, fais-le dans l’appli ouverte depuis l’écran d’accueil, qui ne partage pas ses données avec Safari.
 
 Exporte une sauvegarde de temps en temps : si tu effaces les données de Safari, la progression part avec.
 

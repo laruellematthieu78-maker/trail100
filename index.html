@@ -365,6 +365,7 @@ table{border-collapse:collapse;width:100%}
    <div class="grp set" id="set">
     <label class="fr" for="vma"><span>VMA</span><input type="number" id="vma" min="10" max="25" step="0.1" inputmode="decimal" value="16"><em>km/h</em></label>
     <label class="fr" for="race"><span>Date de la course</span><input type="date" id="race" value="2027-07-24"></label>
+    <label class="fr" for="impc"><span>Lien d’import</span><input type="text" id="impc" placeholder="Colle le lien ici" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
     <div class="rst bk"><button class="btn tint" id="bkx">Exporter une sauvegarde</button><button class="btn tint" id="bki">Importer une sauvegarde</button><input type="file" id="bkf" accept=".json,application/json" hidden></div>
     <div class="rst"><button class="btn red" id="rst">Effacer ma progression</button><button class="btn red" id="rstok" hidden>Oui, tout effacer</button><button class="btn gray" id="rstno" hidden>Annuler</button></div>
    </div>
@@ -801,13 +802,15 @@ $('race').value=state.race;$('vma').value=state.vma;
 cur=Math.floor(days(start(),today())/7);sel=Math.max(0,Math.min(N-1,cur));
 render();status('local');
 if(!HASC())$('impinfo').textContent='« Importer un fichier GPX » remplit la date, la durée, la distance et le D+ depuis le GPX de ton activité (export Strava ou montre), calculés sur ton appareil. Vérifie-les avant d’enregistrer.';
-(()=>{const m=location.hash.match(/^#import=([A-Za-z0-9_-]+)$/);if(!m)return;
- history.replaceState(null,'',location.pathname+location.search);
- let c=null;try{const b=atob(m[1].replace(/-/g,'+').replace(/_/g,'/'));c=clean(JSON.parse(new TextDecoder().decode(Uint8Array.from(b,ch=>ch.charCodeAt(0)))))}catch(e){}
- if(!c){bkst('Le lien d’import est illisible.');return}
- if((Object.keys(state.done).length||Object.keys(state.log).length)&&!confirm('Remplacer la progression de cet appareil par celle du lien ('+summary(c)+') ?'))return;
+function fromLink(t){const m=String(t||'').trim().match(/(?:#import=)?([A-Za-z0-9_-]{20,})$/);if(!m)return null;try{const b=atob(m[1].replace(/-/g,'+').replace(/_/g,'/'));return clean(JSON.parse(new TextDecoder().decode(Uint8Array.from(b,ch=>ch.charCodeAt(0)))))}catch(e){return null}}
+function importLink(c,banner){
+ if(!c){bkst('Le lien d’import est illisible.');return false}
+ if((Object.keys(state.done).length||Object.keys(state.log).length)&&!confirm('Remplacer la progression de cet appareil par celle du lien ('+summary(c)+') ?'))return false;
  apply(c);status('local');bkst('Progression importée : '+summary(c)+'.');
- const n=$('note');if(n){n.insertAdjacentHTML('beforebegin','<p class="note imp">Progression importée : '+summary(c)+'.</p>');setTimeout(()=>{const x=document.querySelector('.note.imp');if(x)x.remove()},8000)}})();
+ if(banner){const n=$('note');if(n){n.insertAdjacentHTML('beforebegin','<p class="note imp">Progression importée : '+summary(c)+'.</p>');setTimeout(()=>{const x=document.querySelector('.note.imp');if(x)x.remove()},8000)}}
+ return true}
+(()=>{if(!/^#import=/.test(location.hash))return;const h=location.hash;history.replaceState(null,'',location.pathname+location.search);importLink(fromLink(h),true)})();
+$('impc').addEventListener('input',e=>{const v=e.target.value;if(v.trim().length<20)return;const c=fromLink(v);if(!c){bkst('Ce lien n’est pas un lien d’import de l’appli.');return}if(importLink(c,false))e.target.value=''});
 if('serviceWorker' in navigator&&window.self===window.top&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 (async()=>{
