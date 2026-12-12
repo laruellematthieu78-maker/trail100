@@ -12,8 +12,8 @@
 <meta name="apple-mobile-web-app-title" content="Trail 100">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/trace-32.png">
+<link rel="apple-touch-icon" href="icons/trace-180.png">
 <style>
 /* VOICE everyday: an iPhone-native training companion, glanced at before and during each session
    IDEA Apple's Fitness and Workout apps: activity rings, inset grouped cards, custom workouts laid out as warm-up, repeat group, cool-down
@@ -811,7 +811,7 @@ function importLink(c,banner){
  return true}
 (()=>{if(!/^#import=/.test(location.hash))return;const h=location.hash;history.replaceState(null,'',location.pathname+location.search);importLink(fromLink(h),true)})();
 $('impc').addEventListener('input',e=>{const v=e.target.value;if(v.trim().length<20)return;const c=fromLink(v);if(!c){bkst('Ce lien n’est pas un lien d’import de l’appli.');return}if(importLink(c,false))e.target.value=''});
-if('serviceWorker' in navigator&&window.self===window.top&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&window.self===window.top&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});
 
 (async()=>{
  const c=window.claude;if(!c||typeof c.use!=='function')return;
