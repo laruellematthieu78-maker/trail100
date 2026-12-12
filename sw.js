@@ -1,10 +1,10 @@
 // Hors ligne : l'appli charge toujours la dernière version quand il y a du réseau,
 // et se rabat sur la copie en cache sans réseau.
-const CACHE = 'trail100-v2';
+const CACHE = 'trail100-v3';
 const ASSETS = [
   './',
   'index.html',
-  'manifest.webmanifest',
+  'app.webmanifest',
   'icons/trace-32.png',
   'icons/trace-180.png',
   'icons/trace-192.png',

@@ -36,7 +36,7 @@ Exporte une sauvegarde de temps en temps : si tu effaces les données de Safari,
 | Fichier | Rôle |
 | --- | --- |
 | `index.html` | toute l’appli (plan, calculs, affichage) |
-| `manifest.webmanifest` | nom et icônes pour l’installation |
+| `app.webmanifest` | nom et icônes pour l’installation |
 | `sw.js` | cache pour l’usage hors ligne |
 | `icons/` | icônes de l’appli |
 
