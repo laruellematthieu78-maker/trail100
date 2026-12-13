@@ -651,7 +651,7 @@ function form(x,L){
  L=L||{};const k=x.key,a=add(start(),sel*7),b=add(a,6),t0=today(),df=t0<a?a:(t0>b?b:t0),val=v=>'value="'+esc(v==null?'':v)+'"',id=n=>'lg-'+n+'-'+k,row=(n,lab,inp)=>'<label class="fr" for="'+id(n)+'"><span>'+lab+'</span>'+inp+'</label>';
  const mv=L.min?(L.min>=60?Math.floor(L.min/60)+'h'+String(L.min%60).padStart(2,'0'):L.min):'';
  return '<form class="lgf" data-k="'+k+'">'
- +'<button type="button" class="btn tint wide" data-act="imp">'+(HASC()?'Importer une capture ou un GPX':'Importer un fichier GPX')+'</button><input type="file"'+(HASC()?' accept="image/*,.gpx,application/gpx+xml"':'')+' hidden><p class="ist" aria-live="polite"></p>'
+ +'<button type="button" class="btn tint wide" data-act="imp">Importer une capture ou un GPX</button><input type="file"'+(HASC()?' accept="image/*,.gpx,application/gpx+xml"':'')+' hidden><p class="ist" aria-live="polite"></p>'
  +'<div class="fg">'
  +row('d','Date','<input type="date" id="'+id('d')+'" name="d" '+val(L.d||iso(df))+'>')
  +row('min','Durée','<input id="'+id('min')+'" name="min" placeholder="46 ou 1h05" '+val(mv)+'>')
@@ -744,6 +744,97 @@ function gpx(text){
 let SMP;
 const smp=async()=>{if(SMP!==undefined)return SMP;SMP=null;try{const c=window.claude;if(c&&typeof c.use==='function'){const sm=await c.use('sample');if(sm){const l=typeof sm.limits==='function'?await sm.limits():null;SMP=(!l||l.images)?sm:null}}}catch(e){SMP=null}return SMP};
 async function shrink(f){try{const b=await createImageBitmap(f),r=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*r);c.height=Math.round(b.height*r);c.getContext('2d').drawImage(b,0,0,c.width,c.height);return await new Promise(res=>c.toBlob(x=>res(x||f),'image/jpeg',.85))}catch(e){return f}}
+function parseShot(txt,now){
+ const T=String(txt||'').replace(/[   ]/g,' ').replace(/[’`´]/g,"'");
+ const L=T.split(/\n+/).map(s=>s.replace(/[|]/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
+ const low=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+ const nb=s=>parseFloat(String(s).replace(/[\s.](?=\d{3}\b)/g,'').replace(',','.'));
+ // valeurs d'une ligne, dans l'ordre : durées, distances (km), mètres
+ function vals(s){
+  let t=' '+s+' ';const out=[];
+  const take=(re,k,f)=>{t=t.replace(re,(...a)=>{const m=a[0],i=a[a.length-2],pre=t.slice(Math.max(0,i-3),i);
+   if(k==='dur'&&/\b(a|à|at)\s?$/i.test(pre))return m;           // heure de départ, pas une durée
+   const v=f(a);if(v==null)return m;out.push({k,v,i});return ' '.repeat(m.length)})};
+  take(/(\d{1,2}):(\d{2}):(\d{2})/g,'dur',a=>+a[1]*60+ +a[2]+ +a[3]/60);
+  take(/(\d{1,2})\s?h\s?(\d{1,2})(?:\s?(?:min|mn|m)\b)?(?:\s?\d{1,2}\s?s\b)?/gi,'dur',a=>+a[2]<60?+a[1]*60+ +a[2]:null);
+  take(/(\d{1,2})\s?h\b/gi,'dur',a=>+a[1]*60);
+  take(/(\d{1,3})\s?(?:min|mn)\b(?:\s?(\d{1,2})\s?s\b)?/gi,'dur',a=>+a[1]+(a[2]?+a[2]/60:0));
+  take(/(\d{1,3})\s?m\s(\d{1,2})\s?s\b/gi,'dur',a=>+a[1]+ +a[2]/60);
+  take(/(\d{1,2}):(\d{2})(?!\s?\/)(?!\s?(?:am|pm)\b)/gi,'mmss',a=>+a[2]<60?+a[1]+ +a[2]/60:null);
+  take(/(\d+(?:[.,]\d+)?)\s?km\b(?!\s?\/\s?h)/gi,'km',a=>{const v=nb(a[1]);return v>0&&v<400?v:null});
+  take(/(\d{1,3}(?:[ .]\d{3})+|\d+)\s?m\b(?![\/²])/gi,'m',a=>{const v=nb(a[1]);return v>=0&&v<20000?v:null});
+  return out.sort((a,b)=>a.i-b.i)}
+ const LAB=[
+  ['mov',/temps de deplacement|temps en mouvement|moving time/],
+  ['ela',/temps ecoule|elapsed time|temps total/],
+  ['dur',/duree|duration|temps d'entrainement|temps d'activite|workout time|\btemps\b|\btime\b/],
+  ['dist',/\bdistance\b/],
+  ['dp',/denivele|\bd\+|gain d'altitude|gain d'elevation|ascension|montee totale|\belev(?:ation)?\.? gain|\belevation\b|\bdenivel/]];
+ const kind={mov:'dur',ela:'dur',dur:'dur',dist:'km',dp:'m'};
+ const V=L.map(vals),found={};
+ L.forEach((line,i)=>{
+  const lw=low(line),labs=[];
+  LAB.forEach(([n,re])=>{const r=new RegExp(re.source,'g');let m;while((m=r.exec(lw))){if(!labs.some(x=>Math.abs(x.p-m.index)<3))labs.push({n,p:m.index})}});
+  if(!labs.length)return;
+  labs.sort((a,b)=>a.p-b.p);
+  // un libellé générique « temps » inclus dans « temps de déplacement » ne compte pas
+  const keep=labs.filter(x=>!(x.n==='dur'&&labs.some(y=>y!==x&&(y.n==='mov'||y.n==='ela')&&Math.abs(y.p-x.p)<2)));
+  keep.forEach(lab=>{
+   const k=kind[lab.n],ord=keep.filter(y=>kind[y.n]===k&&y.p<lab.p).length;
+   const pick=arr=>{const c=arr.filter(v=>v.k===k||(k==='dur'&&v.k==='mmss'));return c.length?c[Math.min(ord,c.length-1)]:null};
+   let v=pick(V[i].filter(x=>x.i>lab.p));                       // « Distance 7,46 km »
+   if(!v)for(const j of [i+1,i+2,i-1]){if(j<0||j>=L.length)continue;if(j!==i-1&&LAB.some(([,re])=>re.test(low(L[j])))&&!V[j].length)continue;v=pick(V[j]);if(v)break}
+   if(v&&(found[lab.n]==null))found[lab.n]=v.v;
+  });
+ });
+ const all=V.flat();
+ let min=found.mov??found.dur??found.ela??null;
+ if(min==null){const d=all.find(v=>v.k==='dur');min=d?d.v:null}
+ let km=found.dist??null;if(km==null){const d=all.find(v=>v.k==='km');km=d?d.v:null}
+ let dp=found.dp??null;
+ // date
+ const lt=low(T),p2=n=>String(n).padStart(2,'0'),N=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+ const MO=['janv|jan','fevr|fev|feb','mars|mar','avr|apr','mai|may','juin|jun','juil|jul','aout|aug','sept|sep','oct','nov','dec'];
+ const ymd=(y,mo,da)=>{let yy=y||N.getFullYear();let dt=new Date(yy,mo,da);if(!y&&dt>N)dt=new Date(yy-1,mo,da);return dt.getMonth()===mo?dt.getFullYear()+'-'+p2(mo+1)+'-'+p2(da):''};
+ let d='';
+ const mre=MO.join('|');
+ let m=lt.match(new RegExp('\\b(\\d{1,2})(?:er)?\\s+('+mre+')[a-z]*\\.?(?:\\s+(\\d{4}))?'));
+ if(m){const mo=MO.findIndex(x=>new RegExp('^(?:'+x+')').test(m[2]));d=ymd(m[3]?+m[3]:0,mo,+m[1])}
+ if(!d){m=lt.match(new RegExp('\\b('+mre+')[a-z]*\\.?\\s+(\\d{1,2}),?(?:\\s+(\\d{4}))?'));if(m){const mo=MO.findIndex(x=>new RegExp('^(?:'+x+')').test(m[1]));d=ymd(m[3]?+m[3]:0,mo,+m[2])}}
+ if(!d){m=lt.match(/\b(\d{1,2})[\/.](\d{1,2})[\/.](\d{2,4})\b/);if(m){const y=+m[3]<100?2000+ +m[3]:+m[3];d=ymd(y,+m[2]-1,+m[1])}}
+ if(!d&&/aujourd'?hui|\btoday\b/.test(lt))d=ymd(N.getFullYear(),N.getMonth(),N.getDate());
+ if(!d&&/\bhier\b|\byesterday\b/.test(lt)){const y=new Date(N);y.setDate(y.getDate()-1);d=ymd(y.getFullYear(),y.getMonth(),y.getDate())}
+ const ski=/ski de rando|ski de randonnee|backcountry ski|ski alpinisme|ski-alpinisme|skimo|ski de montagne/.test(lt);
+ const ok=(v,lo,hi)=>v!=null&&isFinite(v)&&v>=lo&&v<=hi?v:null;
+ return {d,min:ok(min,1,3000)!=null?Math.round(min):null,km:ok(km,0.05,400)!=null?Math.round(km*100)/100:null,dp:ok(dp,0,20000)!=null?Math.round(dp):null,ski};
+}
+const SIMD=()=>{try{return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11]))}catch(e){return false}};
+let TSS=null;
+const loadTess=()=>TSS||(TSS=new Promise((ok,ko)=>{if(window.Tesseract)return ok(window.Tesseract);const s=document.createElement('script');s.src='ocr/tesseract.min.js';s.onload=()=>window.Tesseract?ok(window.Tesseract):ko(new Error('load'));s.onerror=()=>{TSS=null;ko(new Error('load'))};document.head.appendChild(s)}));
+async function prepShot(f){
+ const b=await createImageBitmap(f),sc=b.width>1400?1400/b.width:(b.width<700?1.6:1),w=Math.round(b.width*sc),h=Math.round(b.height*sc),c=document.createElement('canvas');c.width=w;c.height=h;
+ const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(b,0,0,w,h);
+ const im=x.getImageData(0,0,w,h),d=im.data;let s=0;
+ for(let i=0;i<d.length;i+=4){const g=.299*d[i]+.587*d[i+1]+.114*d[i+2];d[i]=d[i+1]=d[i+2]=g;s+=g}
+ if(s/(d.length/4)<110)for(let i=0;i<d.length;i+=4){d[i]=d[i+1]=d[i+2]=255-d[i]}
+ x.putImageData(im,0,0);return c}
+async function ocrImport(fm,f,st,fill){
+ if(!SIMD()){st.textContent='La lecture des captures ne marche pas sur ce navigateur : saisis les valeurs à la main, ou importe un GPX.';return}
+ st.textContent='Préparation du lecteur… La première fois, il télécharge environ 4 Mo.';let w=null;
+ try{
+  const T=await loadTess(),abs=p=>new URL(p,location.href).href;
+  w=await T.createWorker('fra',1,{workerPath:abs('ocr/worker.min.js'),corePath:abs('ocr/tesseract-core-simd-lstm.wasm.js'),langPath:abs('ocr'),logger:m=>{if(m&&m.status==='recognizing text')st.textContent='Lecture de la capture… '+Math.round((m.progress||0)*100)+' %'}});
+  st.textContent='Lecture de la capture…';
+  const {data}=await w.recognize(await prepShot(f));
+  const r=parseShot(data&&data.text,today());
+  if(r.min==null&&r.km==null&&r.dp==null){st.textContent='Je n’ai trouvé ni durée, ni distance, ni D+ sur cette capture : saisis les valeurs à la main.';return}
+  if(r.ski){r.km=null;if(!fm.elements.note.value)fm.elements.note.value='Ski de rando'}
+  fill(r);
+  const got=[r.d?'date':'',r.min!=null?'durée':'',r.km!=null?'distance':'',r.dp!=null?'D+':''].filter(Boolean);
+  st.textContent=(r.ski?'Ski de rando reconnu : distance laissée vide. ':'')+'Lu sur la capture : '+got.join(', ')+'. Vérifie les valeurs, puis enregistre.';
+ }catch(e){st.textContent='Impossible de lire la capture. La première fois, il faut du réseau pour télécharger le lecteur ; sinon, saisis les valeurs à la main.'}
+ finally{if(w)try{await w.terminate()}catch(e){}}
+}
 async function importFile(fm,f){
  const st=fm.querySelector('.ist'),put=(n,v)=>{if(v!=null&&v!=='')fm.elements[n].value=v};
  const fill=r=>{if(!r)throw new Error('vide');put('d',r.d);put('min',r.min?(r.min>=60?Math.floor(r.min/60)+'h'+String(Math.round(r.min%60)).padStart(2,'0'):Math.round(r.min)):'');put('km',r.km!=null?String(r.km).replace('.',','):'');put('dp',r.dp!=null?Math.round(r.dp):'')};
@@ -751,7 +842,7 @@ async function importFile(fm,f){
   if(/\.gpx$/i.test(f.name)||/gpx|xml/i.test(f.type)){st.textContent='Lecture du fichier GPX…';fill(gpx(await f.text()));st.textContent='Valeurs calculées depuis le GPX : vérifie-les, puis enregistre.';return}
   if(!/^image\//.test(f.type)){st.textContent='Format non reconnu : choisis une capture d’écran ou un fichier GPX.';return}
   st.textContent='Lecture de la capture…';
-  const S=await smp();if(!S){st.textContent=HASC()?'La lecture des captures n’est pas disponible ici : saisis les valeurs à la main, ou importe un GPX.':'La lecture des captures ne marche que dans Claude : saisis les valeurs à la main, ou importe un GPX.';return}
+  const S=await smp();if(!S){if(!HASC()){await ocrImport(fm,f,st,fill);return}st.textContent='La lecture des captures n’est pas disponible ici : saisis les valeurs à la main, ou importe un GPX.';return}
   const y=today().getFullYear(),img=await shrink(f);
   const res=await S('Tu lis une capture d’écran d’une activité sportive (Strava ou application de montre). Réponds uniquement avec un objet JSON, sans aucun texte autour : {"date":"AAAA-MM-JJ" ou "","minutes":nombre ou null,"km":nombre ou null,"dplus":nombre ou null}. minutes = temps de déplacement en minutes (sinon temps total), km = distance en kilomètres, dplus = dénivelé positif en mètres. Si une valeur n’est pas visible, mets null. N’invente rien. Si l’année n’apparaît pas, utilise '+y+'.',{images:[img],modelTier:'quick',cache:false});
   const m=String(res&&res.text||'').match(/\{[\s\S]*\}/);if(!m)throw new Error('json');
@@ -801,7 +892,7 @@ $('bkf').addEventListener('change',async e=>{const f=e.target.files&&e.target.fi
 $('race').value=state.race;$('vma').value=state.vma;
 cur=Math.floor(days(start(),today())/7);sel=Math.max(0,Math.min(N-1,cur));
 render();status('local');
-if(!HASC())$('impinfo').textContent='« Importer un fichier GPX » remplit la date, la durée, la distance et le D+ depuis le GPX de ton activité (export Strava ou montre), calculés sur ton appareil. Vérifie-les avant d’enregistrer.';
+if(!HASC())$('impinfo').textContent='« Importer » lit une capture d’écran de ton activité (Strava, montre) ou un fichier GPX, directement sur ton téléphone : rien n’est envoyé. Il remplit la date, la durée, la distance et le D+ ; pour une sortie en ski de rando, il laisse la distance vide. Vérifie les valeurs avant d’enregistrer.';
 function fromLink(t){const m=String(t||'').trim().match(/(?:#import=)?([A-Za-z0-9_-]{20,})$/);if(!m)return null;try{const b=atob(m[1].replace(/-/g,'+').replace(/_/g,'/'));return clean(JSON.parse(new TextDecoder().decode(Uint8Array.from(b,ch=>ch.charCodeAt(0)))))}catch(e){return null}}
 function importLink(c,banner){
  if(!c){bkst('Le lien d’import est illisible.');return false}

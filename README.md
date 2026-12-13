@@ -9,7 +9,7 @@ L’appli tient en une seule page, sans serveur. Elle marche sur iPhone, Android
 - Le plan semaine par semaine, en 5 phases : Base, Développement, Spécifique trail, Pic, Affûtage.
 - Chaque séance de tapis, de piste ou de côtes est détaillée étape par étape : vitesse en km/h, allure, distance estimée et temps, plus la pente sur le tapis. Les transitions de 15 s du tapis sont comptées.
 - Toutes les vitesses et allures se recalculent avec la VMA (réglage dans Repères).
-- La saisie des activités faites (durée, distance, D+, ressenti, lien Strava), avec import d’un fichier GPX.
+- La saisie des activités faites (durée, distance, D+, ressenti, lien Strava), avec import d’une capture d’écran Strava ou de montre, lue directement sur le téléphone, ou d’un fichier GPX.
 - Les anneaux de progression et le volume par semaine.
 
 ## L’installer sur iPhone
@@ -39,5 +39,6 @@ Exporte une sauvegarde de temps en temps : si tu effaces les données de Safari,
 | `app.webmanifest` | nom et icônes pour l’installation |
 | `sw.js` | cache pour l’usage hors ligne |
 | `icons/` | icônes de l’appli |
+| `ocr/` | lecteur de captures (tesseract.js), chargé seulement à l’import d’une capture |
 
 Pour publier une nouvelle version, remplace `index.html`. Les appareils la téléchargent en arrière-plan et l’affichent à l’ouverture suivante.
