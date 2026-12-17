@@ -133,17 +133,18 @@ h1{margin:2px 0 0;font-size:34px;line-height:1.15;font-weight:700;letter-spacing
 .nm{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
 .nm b{font-size:16px;font-weight:600;margin-right:2px}
 .stl .sr{flex:none;font:600 16px/1.4 var(--round);font-variant-numeric:tabular-nums;white-space:nowrap}
-.mt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 10px;max-width:380px;margin-top:6px;font-size:13px;color:var(--ink2)}
-.mt span{white-space:nowrap}
-.mt .w{white-space:normal}
-.mt .w2{grid-column:span 2}
-.mt b{font:600 16px var(--round);font-variant-numeric:tabular-nums;color:var(--ink)}
 .st p{margin:4px 0 0;font-size:14px;color:var(--ink2)}
+/* une ligne par étape : temps · pente (ou distance sur piste) · vitesse · allure, en colonnes alignées d'une étape à l'autre */
+.cl{display:grid;grid-template-columns:54px 60px 66px minmax(52px,1fr);column-gap:6px;align-items:baseline;max-width:400px;margin-top:5px;font-size:12px;color:var(--ink2)}
+.cl>span{display:flex;align-items:baseline;white-space:nowrap}
+.cl b{font:600 15px var(--round);font-variant-numeric:tabular-nums;color:var(--ink)}
+.cl .slp{flex:none;width:14px;height:11px;margin-right:4px;align-self:center;color:var(--c,var(--gray))}
+.cl .slp.dn{transform:scaleX(-1)}
+.cl.wr{display:flex;flex-wrap:wrap;gap:3px 14px}
+.st.tr .cl b{font-size:14px;font-weight:500;color:var(--ink2)}
 .st.tr{padding-top:8px;padding-bottom:8px}
 .st.tr::before{top:10px;bottom:10px}
 .st.tr .nm b,.st.tr .stl .sr{font-size:14px;font-weight:500;color:var(--ink2)}
-.st.tr .mt{margin-top:2px}
-.st.tr .mt b{font-size:14px;font-weight:500;color:var(--ink2)}
 .st.nt .nm b{font-size:14px;font-weight:400;color:var(--ink2)}
 .zn{flex:none;font-size:13px;font-weight:600;line-height:20px;padding:0 7px;border-radius:6px;background:var(--fill);color:var(--ink2);white-space:nowrap}
 .rep{margin-top:6px;padding:10px;border-radius:14px;border:1.5px solid color-mix(in srgb,var(--orange) 55%,transparent);background:color-mix(in srgb,var(--orange) 6%,var(--card))}
@@ -638,27 +639,35 @@ const ro=new ResizeObserver(draw);ro.observe(svg);
 svg.addEventListener('click',e=>{const r=svg.getBoundingClientRect();const i=Math.floor((e.clientX-r.left-geo.ml)/geo.cw);if(i>=0&&i<N){sel=i;render()}});
 
 const dm=(km,ex)=>ex?[num(km*1000),'\u00a0m']:km<.995?['≈\u00a0'+Math.round(km*200)*5,'\u00a0m']:['≈\u00a0'+km1(km),'\u00a0km'];
-const MT=a=>'<div class="mt">'+a.map(c=>'<span'+(c[2]?' class="'+c[2]+'"':'')+'><b>'+c[0]+'</b>'+c[1]+'</span>').join('')+'</div>';
-const M3=(s,ex)=>[[kmh(s.v),'\u00a0km/h'],[pace(s.v),'/km'],dm(s.km,ex)];
-function srow(cls,name,chips,right,mets,sub){return '<div class="st '+cls+'"><div class="stl"><div class="nm"><b>'+name+'</b>'+chips.filter(Boolean).map(c=>'<span class="zn">'+c+'</span>').join('')+'</div>'+(right?'<span class="sr">'+right+'</span>':'')+'</div>'+(mets?MT(mets):'')+(sub?'<p>'+sub+'</p>':'')+'</div>'}
+const isZ=l=>/^Z\d/.test(l||'');                 // les zones Z1…Z4 ne s'affichent plus sur les étapes
+const SLP='<svg class="slp" viewBox="0 0 16 12" aria-hidden="true"><path d="M1.5 10.5h13v-9z" fill="currentColor"/></svg>';
+const ft=m=>{const s=Math.round(m*60);return s<60?s+'\u00a0s':s%60?Math.floor(s/60)+'’'+String(s%60).padStart(2,'0'):s/60+'\u00a0min'};
+const CEL=(c,v,u,pre)=>'<span class="'+c+'">'+(pre||'')+'<b>'+v+'</b>'+(u?'\u00a0'+u:'')+'</span>';
+const PEN=g=>g<=1?CEL('g','plat'):CEL('g',g,'%',SLP);
+const DOWN='<span class="g">'+SLP.replace('class="slp"','class="slp dn"')+'</span>';
+const DST=(km,ex)=>{const d=dm(km,ex);return CEL('g',d[0],d[1].trim())};
+const SPD=v=>CEL('v',kmh(v),'km/h'),PAC=v=>'<span class="a"><b>'+pace(v)+'</b>/km</span>';
+const L4=(t,g,v,a)=>'<div class="cl">'+CEL('t',t)+g+(v||'')+(a||'')+'</div>';
+function srow2(cls,name,chips,line,sub){return '<div class="st '+cls+'"><div class="stl"><div class="nm"><b>'+name+'</b>'+chips.filter(c=>c&&!isZ(c)).map(c=>'<span class="zn">'+c+'</span>').join('')+'</div></div>'+line+(sub?'<p>'+sub+'</p>':'')+'</div>'}
+function srow(cls,name,right){return '<div class="st '+cls+'"><div class="stl"><div class="nm"><b>'+name+'</b></div>'+(right?'<span class="sr">'+right+'</span>':'')+'</div></div>'}
 function wo(x){
- const o=x.out,S=segs(x),T=tot(S),sl=g=>o?(g<=1?'plat':'≈\u00a0'+g+' %'):'pente '+g+' %';
+ const o=x.out,S=segs(x),T=tot(S);
  let h='<div class="wo"><div class="woh">Déroulé<span>'+dur(T.m)+' · ≈\u00a0'+fdist(T.km)+'</span></div>';
  S.forEach((s,i)=>{
-  if(s.ty==='note'){h+=srow('nt',s.txt,[],s.min?fd(s.min):'');return}
-  if(s.ty==='test'){const V=state.vma;h+=srow('ef','Test par paliers',['VMA','pente 1 %'],'≈\u00a0'+s.min+' min',[['10 → '+kmh(V),'\u00a0km/h','w2'],dm(s.km),[pace(10)+' → '+pace(V),'/km','w2']],'Départ à 10 km/h, +0,5 km/h chaque minute, jusqu’à ne plus pouvoir tenir la vitesse.');return}
+  if(s.ty==='note'){h+=srow('nt',s.txt,s.min?fd(s.min):'');return}
+  if(s.ty==='test'){const V=state.vma;h+=srow2('ef','Test par paliers',['VMA'],L4('≈\u00a0'+s.min+'\u00a0min',CEL('g','1','%',SLP),CEL('v','10 → '+kmh(V),'km/h'),CEL('a',pace(10)+' → '+pace(V),'/km')).replace('class="cl"','class="cl wr"'),'Départ à 10 km/h, +0,5 km/h chaque minute, jusqu’à ne plus pouvoir tenir la vitesse.');return}
   if(s.ty==='one'){const Q=Z[s.z];let nm,cls,zl=Q.l;
    if(s.z==='CD'){nm='Retour au calme';cls='cd';zl=''}
    else if(s.z==='WK'){nm='Marche';cls='rc';zl=''}
    else if(s.z==='Z1'&&i===0&&S.length>1){nm='Échauffement';cls='wu'}
    else if(S.length===1){nm=Q.w?'Marche rapide':'Footing';cls='wu'}
    else{nm=Q.w?'Marche rapide en montée':'Bloc continu';cls='ef'}
-   h+=srow(cls,nm,[zl,sl(s.g)],fd(s.min),M3(s));return}
+   h+=srow2(cls,nm,[zl],L4(ft(s.min),PEN(s.g),SPD(s.v),PAC(s.v)));return}
   const e=s.eff,r=s.rec,Qe=Z[e.z];
   h+='<div class="rep"><div class="rph">'+RIC+'<b>Série × '+s.n+'</b><span class="sr">'+dur(s.min)+'</span></div><p class="rps">'+(s.C?'1 répétition toutes les '+s.C+' min · ':'')+'≈\u00a0'+fdist(s.km)+' au total</p>';
-  h+=srow('ef',Qe.w?'Marche rapide':'Effort',[Qe.l,sl(e.g)],fd(e.min),M3(e));
-  if(s.tr)h+=srow('tr','Transition',[e.g!==r.g?'pente '+e.g+' → '+r.g+' %':''],'15 s',[[kmh(e.v)+' → '+kmh(r.v),'\u00a0km/h','w2'],dm(s.tr.km)]);
-  if(r)h+=srow('rc','Récup',[Z[r.z].l,o?'descente':sl(r.g)],fd(r.min),M3(r));
+  h+=srow2('ef',Qe.w?'Marche rapide':'Effort',[Qe.l],L4(ft(e.min),PEN(e.g),SPD(e.v),PAC(e.v)));
+  if(s.tr)h+=srow2('tr','Transition',[],L4('15\u00a0s',e.g!==r.g?CEL('g',e.g+' → '+r.g,'%',SLP):PEN(r.g),CEL('v',kmh(e.v)+' → '+kmh(r.v),'km/h')).replace('class="cl"','class="cl wr"'));
+  if(r)h+=srow2('rc','Récup',[Z[r.z].l,o?'descente':''],L4(ft(r.min),o?DOWN:PEN(r.g),SPD(r.v),PAC(r.v)));
   h+='</div>';
  });
  const hasTr=S.some(s=>s.tr);
@@ -668,12 +677,12 @@ function pwo(x){
  const S=psegs(x),T=tot(S);
  let h='<div class="wo"><div class="woh">Déroulé<span>'+dur(T.m)+' · ≈\u00a0'+fdist(T.km)+'</span></div>';
  S.forEach(s=>{
-  if(s.ty==='note'){h+=srow('nt',s.txt,[],s.min?fd(s.min):'');return}
-  if(s.ty==='one'){h+=srow(s.cls,s.name,[s.zl],fd(s.min),M3(s));return}
+  if(s.ty==='note'){h+=srow('nt',s.txt,s.min?fd(s.min):'');return}
+  if(s.ty==='one'){h+=srow2(s.cls,s.name,[s.zl],L4(ft(s.min),DST(s.km),SPD(s.v),PAC(s.v)));return}
   const e=s.eff,r=s.rec;
   h+='<div class="rep"><div class="rph">'+RIC+'<b>Série × '+s.n+'</b><span class="sr">'+dur(s.min)+'</span></div><p class="rps">'+(r&&!e.ex?(e.min+r.min===1?'1 répétition chaque minute · ':'1 répétition toutes les '+fd(e.min+r.min)+' · '):'')+'≈\u00a0'+fdist(s.km)+' au total</p>';
-  h+=srow('ef','Effort',[e.zl],fd(e.min),M3(e,e.ex));
-  if(r)h+=srow('rc','Récup',['trot'],fd(r.min),M3(r));
+  h+=srow2('ef','Effort',[e.zl],L4(ft(e.min),DST(e.km,e.ex),SPD(e.v),PAC(e.v)));
+  if(r)h+=srow2('rc','Récup',['trot'],L4(ft(r.min),DST(r.km),SPD(r.v),PAC(r.v)));
   h+='</div>';
  });
  return h+'</div><p class="foot">Allures calculées pour une VMA de '+kmh(state.vma)+' km/h · <button class="lk" data-act="vma">Modifier</button></p>';
@@ -1115,8 +1124,8 @@ function groups(){
  while(j<P.length){const p=P[j];
   if(p.si){const g=[];while(j<P.length&&P[j].si===p.si)g.push(P[j++]);
    const e=g.find(q=>q.ty==='ef'),r=g.find(q=>q.ty==='rc'),t=g.some(q=>q.ty==='tr');
-   h+='<li class="ef"><span><b>'+(p.sn>1?'Série '+p.si+' · ':'')+e.n+' × '+(e.dist?fdist(e.dist/1000):fd(e.dur/60))+'</b><small>'+[esc(e.zl||''),r?'récup '+fd(r.dur/60):'',t?'transitions de 15 s':''].filter(Boolean).join(' · ')+'</small></span><em>'+dur(g.reduce((a,q)=>a+est(q),0)/60)+'</em></li>'}
-  else{h+='<li class="'+p.ty+'"><span><b>'+esc(p.name)+'</b>'+(p.zl?'<small>'+esc(p.zl)+'</small>':'')+'</span><em>'+(p.dur?fd(p.dur/60):(p.ty==='test'?'≈\u00a0'+tst().m+' min':''))+'</em></li>';j++}
+   h+='<li class="ef"><span><b>'+(p.sn>1?'Série '+p.si+' · ':'')+e.n+' × '+(e.dist?fdist(e.dist/1000):fd(e.dur/60))+'</b><small>'+[isZ(e.zl)?'':esc(e.zl||''),r?'récup '+fd(r.dur/60):'',t?'transitions de 15 s':''].filter(Boolean).join(' · ')+'</small></span><em>'+dur(g.reduce((a,q)=>a+est(q),0)/60)+'</em></li>'}
+  else{h+='<li class="'+p.ty+'"><span><b>'+esc(p.name)+'</b>'+(p.zl&&!isZ(p.zl)?'<small>'+esc(p.zl)+'</small>':'')+'</span><em>'+(p.dur?fd(p.dur/60):(p.ty==='test'?'≈\u00a0'+tst().m+' min':''))+'</em></li>';j++}
  }
  return h}
 function drawReady(){
@@ -1148,10 +1157,10 @@ function tg(p){
  if(p.ty==='test'){const v=10+Math.max(0,R.pk)*.5;return B(kmh(v),'km/h')+B(pace(v),'/km')+B('1','%','pente ')}
  if(p.ty==='tr')return B(kmh(p.v),'km/h','passe à ')+(p.g!=null?B(p.g,'%','pente '):'');
  if(p.dist)return B(tm(p.tgt),'','objectif ')+B(pace(p.v),'/km');
- if(tap)return B(kmh(p.v),'km/h')+B(p.g,'%','pente ')+B(pace(p.v),'/km');
- if(o&&p.ty==='ef')return B(p.zl,'','effort ')+(p.g>1?B('≈\u00a0'+p.g,'%','pente '):'');
+ if(tap)return B(p.g,'%','pente ')+B(kmh(p.v),'km/h')+B(pace(p.v),'/km');
+ if(o&&p.ty==='ef')return (p.g>1?B('≈\u00a0'+p.g,'%','pente '):'')+B(kmh(p.v),'km/h')+B(pace(p.v),'/km');
  if(o&&p.ty==='rc')return '<span>redescends en trottinant</span>';
- return B(pace(p.v),'/km')+B(kmh(p.v),'km/h')+(p.ty==='ef'&&p.dur&&p.dur<=600?B('≈\u00a0'+Math.round(p.v*p.dur/3.6/5)*5,'m'):'');
+ return (p.ty==='ef'&&p.dur&&p.dur<=600?B('≈\u00a0'+Math.round(p.v*p.dur/3.6/5)*5,'m'):'')+B(kmh(p.v),'km/h')+B(pace(p.v),'/km');
 }
 function update(){                  // partie fixe de l'étape : nom, série, cibles, étape suivante
  const p=R.P[R.i],nx=R.P[R.i+1];R.pk=-1;
@@ -1160,7 +1169,7 @@ function update(){                  // partie fixe de l'étape : nom, série, ci
  const left=p.n-p.i;
  $('rsub').textContent=[p.sn>1?'Série '+p.si+'/'+p.sn:'',
   p.n>1?(p.ty==='ef'?p.i+' sur '+p.n:left?'encore '+left+' effort'+(left>1?'s':''):'dernier effort fait'):'',
-  p.ty==='ef'&&p.zl&&!R.x.out?p.zl:(p.ty==='wu'||p.ty==='cd')&&p.zl?p.zl:''].filter(Boolean).join(' · ');
+  p.ty==='ef'&&p.zl&&!R.x.out?p.zl:(p.ty==='wu'||p.ty==='cd')&&p.zl?p.zl:''].filter(c=>c&&!isZ(c)).join(' · ');
  let d='';if(p.n>1&&p.n<=24)for(let i=1;i<=p.n;i++)d+='<i class="'+(i<p.i||(i===p.i&&p.ty!=='ef')?'d':i===p.i?'c':'')+'"></i>';
  $('rdots').innerHTML=d;
  $('rtg').innerHTML=tg(p);
