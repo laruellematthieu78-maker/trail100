@@ -9,6 +9,7 @@ L’appli tient en une seule page, sans serveur. Elle marche sur iPhone, Android
 - Le plan semaine par semaine, en 5 phases : Base, Développement, Spécifique trail, Pic, Affûtage.
 - Chaque séance de tapis, de piste ou de côtes est détaillée étape par étape : vitesse en km/h, allure, distance estimée et temps, plus la pente sur le tapis. Les transitions de 15 s du tapis sont comptées.
 - Toutes les vitesses et allures se recalculent avec la VMA (réglage dans Repères).
+- Un minuteur pour les séances de tapis, de piste et de côtes : il enchaîne échauffement, efforts, récups et retour au calme, en plein écran avec une couleur par étape. Avant chaque changement, il fait 3 bips courts puis un long, et annonce l’étape à voix haute. Sur Android, il fait aussi vibrer le téléphone ; sur iPhone, Safari ne permet pas aux sites de faire vibrer. L’écran reste allumé pendant la séance. Si l’appli est fermée en cours de route, la séance reprend là où elle en est.
 - La saisie des activités faites (durée, distance, D+, ressenti, lien Strava), avec import d’une capture d’écran Strava ou de montre, lue directement sur le téléphone, ou d’un fichier GPX.
 - Les anneaux de progression et le volume par semaine.
 

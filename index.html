@@ -237,6 +237,71 @@ table{border-collapse:collapse;width:100%}
  .stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:.5px solid var(--sep)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--ink2)}
 }
 @media(prefers-reduced-motion:no-preference){.bar i{transition:width .4s}.box{transition:background .15s,border-color .15s}.grp summary::after{transition:transform .2s}}
+/* Minuteur de séance : plein écran, une couleur par étape, lisible à bout de bras */
+.runb{gap:8px;margin-top:14px}
+.runb svg{width:16px;height:16px}
+html.runon,html.runon body{overflow:hidden}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.run{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;padding:calc(6px + env(safe-area-inset-top,0px)) 16px calc(14px + env(safe-area-inset-bottom,0px));background:var(--rb);color:var(--rf);overflow-y:auto;overscroll-behavior:contain;touch-action:manipulation;-webkit-user-select:none;user-select:none;--rb:var(--bg);--rf:var(--ink);--rs:var(--ink2);--rt:var(--fill)}
+.run[data-ty=wu]{--rb:#0a63d1;--rf:#fff;--rs:rgba(255,255,255,.82);--rt:rgba(255,255,255,.22)}
+.run[data-ty=ef],.run[data-ty=test]{--rb:#ff9500;--rf:#1a1000;--rs:rgba(26,16,0,.74);--rt:rgba(0,0,0,.14)}
+.run[data-ty=rc]{--rb:#30c158;--rf:#04210d;--rs:rgba(4,33,13,.74);--rt:rgba(0,0,0,.14)}
+.run[data-ty=tr],.run[data-ty=nt],.run.lead{--rb:#5c5c63;--rf:#fff;--rs:rgba(255,255,255,.8);--rt:rgba(255,255,255,.2)}
+.run[data-ty=cd]{--rb:#4745c4;--rf:#fff;--rs:rgba(255,255,255,.82);--rt:rgba(255,255,255,.22)}
+.run.pz{--rb:#2c2c2e;--rf:#fff;--rs:rgba(255,255,255,.72);--rt:rgba(255,255,255,.16)}
+.rtop{display:flex;align-items:center;gap:8px;min-height:50px}
+.rtt{flex:1;text-align:center;overflow:hidden}
+.rtt b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rtt span{display:block;font:500 13px/1.3 var(--round);font-variant-numeric:tabular-nums;color:var(--rs);white-space:nowrap}
+.rq{flex:none;width:96px;min-height:44px;padding:0 10px;border:0;border-radius:999px;background:var(--rt);color:var(--rf);font-size:15px;font-weight:600;cursor:pointer}
+.rq.arm{background:var(--red);color:#fff}
+.rq.sp{visibility:hidden}
+.rall{flex:none;height:6px;border-radius:3px;background:var(--rt);overflow:hidden;margin-top:4px}
+.rall i,.rpb i{display:block;height:100%;width:0;background:var(--rf)}
+.rmain{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:10px 0;text-align:center}
+.rph{margin:0;font-size:clamp(32px,10vw,56px);font-weight:800;line-height:1.05;letter-spacing:-.01em;text-wrap:balance}
+.rsub{margin:2px 0 0;font-size:17px;font-weight:600;color:var(--rs)}
+.rsub:empty,.rdots:empty,.rtg:empty{display:none}
+.rdots{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;max-width:300px;margin:8px 0 2px}
+.rdots i{width:11px;height:11px;border-radius:50%;background:var(--rt)}
+.rdots i.d{background:var(--rs)}
+.rdots i.c{background:var(--rf);box-shadow:0 0 0 3px var(--rt)}
+.rlab{margin:10px 0 0;min-height:1.4em;font-size:15px;font-weight:600;color:var(--rs)}
+.rclk{font:700 clamp(96px,min(34vw,28vh),220px)/1 var(--round);font-variant-numeric:tabular-nums;letter-spacing:-.03em;white-space:nowrap}
+.rtg{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 18px;margin-top:8px;font-size:17px;color:var(--rs)}
+.rtg b{font:700 28px var(--round);font-variant-numeric:tabular-nums;color:var(--rf)}
+.rpb{width:min(100%,420px);height:10px;border-radius:5px;background:var(--rt);overflow:hidden;margin-top:16px}
+.rnext{margin:0 0 12px;min-height:1.4em;text-align:center;font-size:17px;color:var(--rs)}
+.rnext b{color:var(--rf)}
+.rctl{display:grid;grid-template-columns:76px minmax(0,1fr) 76px;gap:12px;width:100%;max-width:520px;margin:0 auto}
+.rb{display:flex;align-items:center;justify-content:center;gap:10px;min-height:76px;border:0;border-radius:22px;background:var(--rt);color:var(--rf);font-size:22px;font-weight:700;cursor:pointer}
+.rb svg{width:28px;height:28px;flex:none}
+.rb:disabled{opacity:.35;cursor:default}
+.rmsg{margin:10px 0 0;min-height:1.3em;text-align:center;font-size:14px;font-weight:600;color:var(--rs)}
+.rrd{width:100%;max-width:560px;margin:0 auto;padding:6px 0 18px}
+.rrd h2{margin:6px 0 2px;font-size:28px;font-weight:700;line-height:1.15}
+.rrd .rsm{margin:0;font-size:15px;color:var(--ink2)}
+.rgl{list-style:none;margin:14px 0 0;padding:0;border-radius:14px;background:var(--card);overflow:hidden}
+.rgl li{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:9px 14px 9px 26px;border-bottom:.5px solid var(--sep);font-size:15px}
+.rgl li:last-child{border-bottom:0}
+.rgl li::before{content:'';position:absolute;left:12px;top:12px;bottom:12px;width:4px;border-radius:2px;background:var(--c,var(--gray))}
+.rgl li.wu{--c:var(--blue)}.rgl li.ef,.rgl li.test{--c:var(--orange)}.rgl li.rc{--c:var(--green)}.rgl li.cd{--c:var(--indigo)}
+.rgl b{font-weight:600}
+.rgl small{display:block;font-size:13px;color:var(--ink2)}
+.rgl em{flex:none;font:500 15px var(--round);font-style:normal;font-variant-numeric:tabular-nums;color:var(--ink2);white-space:nowrap}
+.frs{min-height:58px;padding-block:6px}
+.frs>span{flex:1}
+.frs small{display:block;font-size:13px;color:var(--ink2)}
+.fr input[type=checkbox]{flex:none;width:auto;height:auto;margin:0;padding:0;-webkit-appearance:auto;appearance:auto;accent-color:var(--green);transform:scale(1.15)}
+.rinfo{margin:12px 2px 0;font-size:13px;color:var(--ink2)}
+.rgo{min-height:56px;margin-top:18px;font-size:19px;gap:10px}
+.rgo svg{width:18px;height:18px}
+.rts{margin-top:8px}
+.rend{text-align:center}
+.rend .rok{width:72px;height:72px;margin:24px auto 10px;border-radius:50%;background:var(--green);display:grid;place-items:center}
+.rend .rok svg{width:38px;height:38px}
+.rend .mx{text-align:left}
+.rend .btn{margin-top:10px}
 </style>
 </head>
 <body>
@@ -319,6 +384,7 @@ table{border-collapse:collapse;width:100%}
      <summary>Suivi et import</summary>
      <div class="in"><ul>
       <li>« Saisir l’activité faite » garde la date, la durée, la distance, le D+, le ressenti et le lien Strava. Les objectifs affichent alors l’écart avec le prévu.</li>
+      <li><b>Minuteur :</b> « Lancer le minuteur », sur une séance de tapis, de piste ou de côtes, enchaîne les étapes à ta place. Avant chaque changement, il fait 3 bips courts puis un long, et annonce l’étape à voix haute. Sur iPhone, une appli web ne peut pas faire vibrer le téléphone : garde l’appli ouverte, l’écran reste allumé pendant la séance.</li>
       <li id="impinfo">« Importer » remplit les valeurs depuis une capture d’écran Strava (lue par Claude) ou un fichier GPX (calculé sur ton téléphone). Vérifie-les avant d’enregistrer.</li>
      </ul></div>
     </details>
@@ -375,6 +441,7 @@ table{border-collapse:collapse;width:100%}
   </section>
  </div>
 </div>
+<div class="run" id="run" hidden role="dialog" aria-modal="true" aria-label="Minuteur de séance"></div>
 <nav class="tabbar" aria-label="Sections">
  <button data-tab="plan" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Plan</span></button>
  <button data-tab="prog" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/></svg><span>Progrès</span></button>
@@ -515,6 +582,7 @@ const frac=i=>{const req=WK[i].ses.filter(x=>!x.o);return req.length?req.filter(
 const doneCount=()=>WK.reduce((a,wk)=>a+wk.ses.filter(x=>!x.o&&state.done[x.key]).length,0);
 const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4 4L18.5 7.5"/></svg>';
 const RIC='<svg class="ric" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2.5l3 3-3 3"/><path d="M4 11.5v-2a4 4 0 0 1 4-4h12"/><path d="M7 21.5l-3-3 3-3"/><path d="M20 12.5v2a4 4 0 0 1-4 4H4"/></svg>';
+const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.9v14.2c0 .9 1 1.4 1.7.9l10.9-7.1c.7-.4.7-1.4 0-1.8L8.7 4C8 3.5 7 4 7 4.9z"/></svg>';
 const MS=['J','F','M','A','M','J','J','A','S','O','N','D'],ML=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
 function rings(vals,size,sw,label){const c=size/2;let h='';vals.forEach((v,i)=>{const r=c-sw/2-i*(sw+4),C=2*Math.PI*r,f=Math.max(0,Math.min(1,v.f||0));h+='<circle cx="'+c+'" cy="'+c+'" r="'+r.toFixed(1)+'" fill="none" style="stroke:'+v.c+'" stroke-opacity=".2" stroke-width="'+sw+'"/>';if(f>0)h+='<circle cx="'+c+'" cy="'+c+'" r="'+r.toFixed(1)+'" fill="none" style="stroke:'+v.c+'" stroke-width="'+sw+'" stroke-linecap="round" stroke-dasharray="'+(C*f).toFixed(1)+' '+(C+1).toFixed(1)+'" transform="rotate(-90 '+c+' '+c+')"/>'});return '<svg class="rings" viewBox="0 0 '+size+' '+size+'" role="img" aria-label="'+label+'">'+h+'</svg>'}
 function wkStat(){const ci=Math.max(0,Math.min(N-1,cur)),cw=WK[ci].ses.filter(x=>!x.o);return {n:cw.length,d:cw.filter(x=>state.done[x.key]).length}}
@@ -681,7 +749,7 @@ function week(){
  $('list').innerHTML=wk.ses.map(x=>{
   const det=(x.k==='t'||x.k==='pi'||x.k==='q')?x.d:((x.dp?'≈\u00a0'+num(x.dp)+' m D+. ':'')+x.d.replace('{Z1}',z1()));
   const dn=state.done[x.key]||state.log[x.key];
-  return '<li class="ses k-'+(x.cls||x.k)+(x.o?' o':'')+(dn?' dn':'')+'"><button class="chk" data-k="'+x.key+'" aria-pressed="'+(!!state.done[x.key])+'"><span class="box">'+CHECK+'</span><span><span class="r1"><span class="ti">'+x.t+'</span><span class="tg '+(x.cls||x.k)+'">'+(x.tag||K[x.k][0])+'</span></span><span class="day">'+(x.day||K[x.k][1])+'</span>'+(det?'<span class="det">'+det+'</span>':'')+'</span></button>'+tiles(x)+(x.k==='t'||x.k==='q'?wo(x):x.k==='pi'?pwo(x):'')+(x.test?testGrid(x):'')+logBlock(x)+'</li>'}).join('');
+  return '<li class="ses k-'+(x.cls||x.k)+(x.o?' o':'')+(dn?' dn':'')+'"><button class="chk" data-k="'+x.key+'" aria-pressed="'+(!!state.done[x.key])+'"><span class="box">'+CHECK+'</span><span><span class="r1"><span class="ti">'+x.t+'</span><span class="tg '+(x.cls||x.k)+'">'+(x.tag||K[x.k][0])+'</span></span><span class="day">'+(x.day||K[x.k][1])+'</span>'+(det?'<span class="det">'+det+'</span>':'')+'</span></button>'+tiles(x)+(x.steps?'<button class="btn fill wide runb" data-act="run" data-k="'+x.key+'">'+PLAY+'Lancer le minuteur</button>':'')+(x.k==='t'||x.k==='q'?wo(x):x.k==='pi'?pwo(x):'')+(x.test?testGrid(x):'')+logBlock(x)+'</li>'}).join('');
 }
 function prog(){
  const d=doneCount(),w=wkStat(),full=WK.filter((wk,i)=>frac(i)>=1).length;
@@ -715,6 +783,7 @@ function save(){saveLocal();if(!ref)return;pend=true;clearTimeout(timer);timer=s
 $('list').addEventListener('click',e=>{
  const act=e.target.closest('[data-act]');
  if(act){const a=act.dataset.act;
+  if(a==='run'){openRun(act.dataset.k);return}
   if(a==='vma'){setTab('ref');const s=$('set');s.scrollIntoView({block:'center'});$('vma').focus({preventScroll:true});return}
   if(a==='log'){edit=act.dataset.k;render();setTimeout(()=>{const el=document.getElementById('lg-min-'+edit);if(el)el.focus()},0);return}
   if(a==='imp'){const fi=act.closest('.lgf').querySelector('input[type=file]');if(fi)fi.click();return}
@@ -919,6 +988,299 @@ if('serviceWorker' in navigator&&window.self===window.top&&(location.protocol===
    else if(!snap.metadata.fromCache){if(!migrated&&Object.keys(state.done).length){migrated=true;pend=true;flush()}else status('sync')}
   },e=>{clearTimeout(to);status('err')});
  }catch(e){ref=null;status('local')}
+})();
+
+/* ---------- Minuteur de séance ----------
+   Le temps se calcule depuis l'heure de début de chaque étape (pas en comptant des tics) :
+   après une mise en arrière-plan ou une coupure, le minuteur se recale tout seul. */
+const RUN=$('run'),RK='trail100-run',RO='trail100-timer';
+let R=null,AC=null,WL=null,VO=null;
+const opt={voice:true,solo:true};
+try{Object.assign(opt,JSON.parse(localStorage.getItem(RO)||'{}'))}catch(e){}
+const saveOpt=()=>{try{localStorage.setItem(RO,JSON.stringify(opt))}catch(e){}};
+const CAN_VIB=typeof navigator.vibrate==='function',CAN_SOLO='audioSession' in navigator;
+const IPAUSE='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1.3" fill="currentColor"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.3" fill="currentColor"/></svg>';
+const IPREV='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="5" width="2.8" height="14" rx="1.2" fill="currentColor"/><path fill="currentColor" d="M19.5 6.2v11.6c0 .8-.9 1.3-1.6.8L9.6 13c-.6-.5-.6-1.4 0-1.9l8.3-5.7c.7-.5 1.6 0 1.6.8z"/></svg>';
+const INEXT='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="16.7" y="5" width="2.8" height="14" rx="1.2" fill="currentColor"/><path fill="currentColor" d="M4.5 6.2v11.6c0 .8.9 1.3 1.6.8l8.3-5.6c.6-.5.6-1.4 0-1.9L6.1 5.4c-.7-.5-1.6 0-1.6.8z"/></svg>';
+const IOK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const clk=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+r:m+':'+r};
+const sdur=s=>{s=Math.round(s);const m=Math.floor(s/60),r=s%60;return m?m+(m>1?' minutes':' minute')+(r?' '+r:''):r+' secondes'};
+const findSes=k=>{for(const wk of WK)for(const x of wk.ses)if(x.key===k)return x;return null};
+const skm=v=>String(r1(v)).replace('.',',')+' kilomètres-heure';   // « 9 », pas « 9,0 », à l'oral
+
+// La séance à plat, étape par étape. dur en secondes ; 0 = étape ouverte (distance, test, consigne).
+function phases(x){
+ const out=[],sec=m=>Math.round(m*60);
+ if(x.k==='pi'){
+  const S=psegs(x),sn=S.filter(s=>s.ty==='rep').length;let si=0;
+  S.forEach(s=>{
+   if(s.ty==='note'){out.push({ty:'nt',name:s.txt,dur:sec(s.min)});return}
+   if(s.ty==='one'){out.push({ty:s.cls,name:s.name,zl:s.zl,dur:sec(s.min),v:s.v});return}
+   si++;const e=s.eff,r=s.rec;
+   for(let i=1;i<=s.n;i++){
+    const b={i,n:s.n,si,sn};
+    out.push(Object.assign({ty:'ef',name:'Effort',zl:e.zl,v:e.v},e.ex?{dist:Math.round(e.km*1000),tgt:sec(e.min),dur:0}:{dur:sec(e.min)},b));
+    if(r&&i<s.n)out.push(Object.assign({ty:'rc',name:'Récup',zl:'trot',dur:sec(r.min),v:r.v},b));
+   }
+  });
+ }else{
+  const S=segs(x),sn=S.filter(s=>s.ty==='rep').length;let si=0;
+  S.forEach((s,j)=>{
+   if(s.ty==='note'){out.push({ty:'nt',name:s.txt,dur:sec(s.min)});return}
+   if(s.ty==='test'){out.push({ty:'test',name:'Test par paliers',zl:'VMA',dur:0,g:1});return}
+   if(s.ty==='one'){const Q=Z[s.z];let ty='ef',name=Q.w?'Marche rapide en montée':'Bloc continu',zl=Q.l;
+    if(s.z==='CD'){ty='cd';name='Retour au calme';zl=''}
+    else if(s.z==='WK'){ty='rc';name='Marche';zl=''}
+    else if(s.z==='Z1'&&j===0&&S.length>1){ty='wu';name='Échauffement'}
+    else if(S.length===1){ty='wu';name=Q.w?'Marche rapide':'Footing'}
+    out.push({ty,name,zl,dur:sec(s.min),v:s.v,g:s.g});return}
+   si++;const e=s.eff,r=s.rec,Qe=Z[e.z];
+   for(let i=1;i<=s.n;i++){
+    const b={i,n:s.n,si,sn};
+    out.push(Object.assign({ty:'ef',name:Qe.w?'Marche rapide':'Effort',zl:Qe.l,dur:sec(e.min),v:e.v,g:e.g},b));
+    if(s.tr)out.push(Object.assign({ty:'tr',name:'Transition',dur:15,v:r?r.v:e.v,g:r?r.g:e.g},b));
+    if(r&&i<s.n)out.push(Object.assign({ty:'rc',name:'Récup',zl:Z[r.z].l,dur:sec(r.min),v:r.v,g:r.g},b));
+   }
+  });
+  out.forEach((p,j)=>{const q=out[j+1];if(p.ty==='tr'&&q&&q.v){p.v=q.v;p.g=q.g}});   // la transition mène à l'étape suivante
+ }
+ return out.filter(p=>p.dur>0||p.dist||p.ty==='test'||p.ty==='nt');
+}
+const est=p=>p.dur||p.tgt||(p.ty==='test'?tst().m*60:0);
+
+/* Son, voix, vibration, écran allumé */
+function audioOn(){                 // à appeler pendant un toucher : iOS ne débloque le son qu'à ce moment-là
+ AUL=Date.now();
+ try{if(CAN_SOLO)navigator.audioSession.type=opt.solo?'playback':'auto'}catch(e){}
+ try{
+  if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(C)AC=new C()}
+  if(AC){if(AC.state!=='running')AC.resume().catch(()=>{});const s=AC.createBufferSource();s.buffer=AC.createBuffer(1,1,22050);s.connect(AC.destination);s.start(0)}
+ }catch(e){}
+ try{if(opt.voice&&window.speechSynthesis){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}}catch(e){}
+ if(R&&R.mode==='live')wake();
+}
+let AUL=0;
+function tone(f,d,at,vol){
+ if(!AC||AC.state==='closed'||(AC.state!=='running'&&Date.now()-AUL>1500))return;   // juste après un toucher, le son démarre : on le programme quand même
+ try{const t=AC.currentTime+.02+(at||0),o=AC.createOscillator(),g=AC.createGain(),v=vol||.3;
+  o.type='square';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.setValueAtTime(v,t+d-.03);g.gain.linearRampToValueAtTime(0,t+d);
+  o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.05)}catch(e){}
+}
+const vib=p=>{if(CAN_VIB)try{navigator.vibrate(p)}catch(e){}};
+const SIG={
+ pip:()=>{tone(880,.13,0,.26);vib(70)},                                  // 3, 2, 1
+ hi:()=>{tone(1320,.6,0,.34);vib([260,90,260])},                          // départ d'un effort
+ lo:()=>{tone(700,.6,0,.34);vib(420)},                                    // récup et autres étapes
+ tgt:()=>{tone(1047,.12);tone(1047,.12,.2);vib([90,70,90])},              // temps cible atteint (fraction en distance)
+ end:()=>{tone(880,.22);tone(1109,.22,.28);tone(1319,.7,.56);vib([300,100,300,100,600])}
+};
+function speak(t){
+ if(!opt.voice||!t||!window.speechSynthesis)return;
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=1.05;
+  if(!VO){const vs=speechSynthesis.getVoices();VO=vs.find(v=>/^fr[-_]FR/i.test(v.lang)&&v.localService)||vs.find(v=>/^fr/i.test(v.lang))||null}
+  if(VO)u.voice=VO;speechSynthesis.speak(u)}catch(e){}
+}
+const later=(f,ms)=>setTimeout(()=>{if(R&&R.mode!=='ready')f()},ms);
+async function wake(){try{if('wakeLock' in navigator&&!WL&&document.visibilityState==='visible'){WL=await navigator.wakeLock.request('screen');WL.addEventListener('release',()=>{WL=null})}}catch(e){WL=null}}
+function unwake(){try{if(WL)WL.release()}catch(e){}WL=null}
+
+/* Annonces */
+function ann(p){
+ const tap=R.x.k==='t',first=!p.n||p.i===1;let t;
+ if(p.ty==='test')return 'Test. 10 kilomètres-heure';
+ if(p.ty==='tr')t='Transition';
+ else if(p.ty==='ef'&&p.n>1)t=(p.i===1&&p.sn>1?'Série '+p.si+'. ':'')+(p.dist?p.dist+' mètres':'Effort')+', '+p.i+' sur '+p.n;
+ else if(p.ty==='rc'&&p.n)t='Récup';
+ else t=p.name+(p.dur>=60?', '+sdur(p.dur):'');
+ if(tap&&p.v&&p.ty!=='nt'&&(p.ty==='tr'||first&&!(p.ty==='rc'&&p.n)))t+='. '+skm(p.v)+(p.g>1?', pente '+p.g+' pour cent':'');
+ return t}
+function signal(p){(p.ty==='ef'||p.ty==='test'?SIG.hi:SIG.lo)();later(()=>speak(ann(p)),650);const v=RUN.querySelector('.vh');if(v)v.textContent=ann(p)}
+
+/* Écrans */
+function show(){RUN.hidden=false;document.documentElement.classList.add('runon')}
+function openRun(k){
+ const x=findSes(k);if(!x)return;
+ if(R&&R.mode==='live'&&R.k!==k&&!confirm('Une séance est déjà en cours. L’arrêter pour lancer celle-ci ?'))return;
+ if(R)stopTimers();
+ R={k,x,P:phases(x),mode:'ready'};if(!R.P.length){R=null;return}
+ drawReady();show();RUN.scrollTop=0;
+}
+function closeRun(){stopTimers();unwake();try{window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}
+ try{if(CAN_SOLO)navigator.audioSession.type='auto'}catch(e){}
+ R=null;persist();RUN.hidden=true;RUN.innerHTML='';RUN.removeAttribute('data-ty');RUN.className='run';document.documentElement.classList.remove('runon')}
+function stopTimers(){if(R&&R.iv){clearInterval(R.iv);R.iv=null}}
+const sw=(id,lab,sub,on)=>'<label class="fr frs" for="'+id+'"><span>'+lab+(sub?'<small>'+sub+'</small>':'')+'</span><input type="checkbox" switch id="'+id+'"'+(on?' checked':'')+'></label>';
+function groups(){
+ const P=R.P;let h='',j=0;
+ while(j<P.length){const p=P[j];
+  if(p.si){const g=[];while(j<P.length&&P[j].si===p.si)g.push(P[j++]);
+   const e=g.find(q=>q.ty==='ef'),r=g.find(q=>q.ty==='rc'),t=g.some(q=>q.ty==='tr');
+   h+='<li class="ef"><span><b>'+(p.sn>1?'Série '+p.si+' · ':'')+e.n+' × '+(e.dist?fdist(e.dist/1000):fd(e.dur/60))+'</b><small>'+[esc(e.zl||''),r?'récup '+fd(r.dur/60):'',t?'transitions de 15 s':''].filter(Boolean).join(' · ')+'</small></span><em>'+dur(g.reduce((a,q)=>a+est(q),0)/60)+'</em></li>'}
+  else{h+='<li class="'+p.ty+'"><span><b>'+esc(p.name)+'</b>'+(p.zl?'<small>'+esc(p.zl)+'</small>':'')+'</span><em>'+(p.dur?fd(p.dur/60):(p.ty==='test'?'≈\u00a0'+tst().m+' min':''))+'</em></li>';j++}
+ }
+ return h}
+function drawReady(){
+ const x=R.x,tot=R.P.reduce((a,p)=>a+est(p),0),ne=R.P.filter(p=>p.ty==='ef').length;
+ RUN.className='run';RUN.removeAttribute('data-ty');
+ const info=(CAN_VIB?'Le téléphone vibre et bippe à chaque changement : 3 bips courts, puis un long. ':'Sur iPhone, une appli web ne peut pas faire vibrer le téléphone : le minuteur bippe à la place, 3 bips courts avant chaque changement puis un long, et annonce l’étape. Monte le volume. ')
+  +('wakeLock' in navigator?'L’écran reste allumé pendant la séance. Ne le verrouille pas : écran verrouillé, les bips s’arrêtent, mais le chrono continue et se recale quand tu rouvres l’appli.':'Règle le verrouillage automatique sur « Jamais » pendant la séance : écran verrouillé, les bips s’arrêtent.');
+ RUN.innerHTML='<div class="rtop"><button class="rq" data-r="close">Annuler</button><div class="rtt"><b>Minuteur</b></div><span class="rq sp" aria-hidden="true"></span></div>'
+ +'<div class="rrd"><h2>'+esc(x.t)+'</h2><p class="rsm">≈\u00a0'+dur(tot/60)+(ne>1?' · '+ne+' efforts':'')+' · VMA '+kmh(state.vma)+' km/h</p>'
+ +'<ul class="rgl">'+groups()+'</ul>'
+ +'<div class="fg">'+sw('ro-voice','Annonces vocales','« Effort, 3 sur 8 », « Récup »…',opt.voice)
+ +(CAN_SOLO?sw('ro-solo','Bips même en mode silencieux','Met ta musique en pause pendant la séance. Désactivé : ta musique continue, mais coupe le mode silencieux.',opt.solo):'')+'</div>'
+ +'<p class="rinfo">'+info+'</p>'
+ +'<button class="btn fill wide rgo" data-r="start">'+PLAY+'Démarrer</button>'
+ +'<button class="btn tint wide rts" data-r="test">Tester le son</button></div>';
+}
+function drawLive(){
+ RUN.className='run';
+ RUN.innerHTML='<div class="rtop"><button class="rq" data-r="stop">Terminer</button><div class="rtt"><b>'+esc(R.x.t)+'</b><span id="rtime"></span></div><span class="rq sp" aria-hidden="true"></span></div>'
+ +'<div class="rall"><i id="rall"></i></div>'
+ +'<div class="rmain"><p class="rph" id="rph"></p><p class="rsub" id="rsub"></p><div class="rdots" id="rdots"></div><p class="rlab" id="rlab"></p><div class="rclk" id="rclk"></div><div class="rtg" id="rtg"></div><div class="rpb"><i id="rpbi"></i></div></div>'
+ +'<p class="rnext" id="rnext"></p>'
+ +'<div class="rctl"><button class="rb" data-r="prev" aria-label="Revenir au début de l’étape, ou à l’étape précédente">'+IPREV+'</button><button class="rb" data-r="main" id="rmb"></button><button class="rb" data-r="skip" aria-label="Passer à l’étape suivante">'+INEXT+'</button></div>'
+ +'<p class="rmsg" id="rmsg" aria-live="polite"></p><p class="vh" aria-live="assertive"></p>';
+}
+function tg(p){
+ const tap=R.x.k==='t',o=R.x.out,B=(v,u,pre)=>'<span>'+(pre||'')+'<b>'+v+'</b>'+(u?'\u00a0'+u:'')+'</span>';
+ if(p.ty==='nt')return '';
+ if(p.ty==='test'){const v=10+Math.max(0,R.pk)*.5;return B(kmh(v),'km/h')+B(pace(v),'/km')+B('1','%','pente ')}
+ if(p.ty==='tr')return B(kmh(p.v),'km/h','passe à ')+(p.g!=null?B(p.g,'%','pente '):'');
+ if(p.dist)return B(tm(p.tgt),'','objectif ')+B(pace(p.v),'/km');
+ if(tap)return B(kmh(p.v),'km/h')+B(p.g,'%','pente ')+B(pace(p.v),'/km');
+ if(o&&p.ty==='ef')return B(p.zl,'','effort ')+(p.g>1?B('≈\u00a0'+p.g,'%','pente '):'');
+ if(o&&p.ty==='rc')return '<span>redescends en trottinant</span>';
+ return B(pace(p.v),'/km')+B(kmh(p.v),'km/h')+(p.ty==='ef'&&p.dur&&p.dur<=600?B('≈\u00a0'+Math.round(p.v*p.dur/3.6/5)*5,'m'):'');
+}
+function update(){                  // partie fixe de l'étape : nom, série, cibles, étape suivante
+ const p=R.P[R.i],nx=R.P[R.i+1];R.pk=-1;
+ RUN.dataset.ty=p.ty;
+ $('rph').textContent=p.name+(p.dist?' · '+fdist(p.dist/1000):'');
+ const left=p.n-p.i;
+ $('rsub').textContent=[p.sn>1?'Série '+p.si+'/'+p.sn:'',
+  p.n>1?(p.ty==='ef'?p.i+' sur '+p.n:left?'encore '+left+' effort'+(left>1?'s':''):'dernier effort fait'):'',
+  p.ty==='ef'&&p.zl&&!R.x.out?p.zl:(p.ty==='wu'||p.ty==='cd')&&p.zl?p.zl:''].filter(Boolean).join(' · ');
+ let d='';if(p.n>1&&p.n<=24)for(let i=1;i<=p.n;i++)d+='<i class="'+(i<p.i||(i===p.i&&p.ty!=='ef')?'d':i===p.i?'c':'')+'"></i>';
+ $('rdots').innerHTML=d;
+ $('rtg').innerHTML=tg(p);
+ $('rnext').innerHTML=nx?'Ensuite : <b>'+(nx.si&&nx.si!==p.si&&nx.sn>1?'Série '+nx.si+' · ':'')+esc(nx.name)+'</b>'+(nx.dur?' · '+fd(nx.dur/60):nx.dist?' · '+fdist(nx.dist/1000):''):'Dernière étape';
+ R.mk=null;paint();
+}
+function paint(){
+ if(!R||R.mode!=='live')return;
+ const now=R.pz||Date.now(),p=R.P[R.i];if(!p)return;
+ const el=(now-R.t0)/1000,lead=el<0,open=!p.dur,set=(id,v)=>{const e=$(id);if(e&&e.textContent!==v)e.textContent=v};
+ RUN.classList.toggle('pz',!!R.pz);RUN.classList.toggle('lead',lead&&!R.pz);
+ let c,lab='';
+ if(lead){c=String(Math.ceil(-el));lab=p.ty==='test'?'Le test démarre dans':'L’effort démarre dans'}
+ else if(p.ty==='test'){const k=Math.floor(el/60);if(k!==R.pk){R.pk=k;$('rtg').innerHTML=tg(p)}c=clk(Math.ceil(60-el%60));lab='Palier '+(k+1)+' · palier suivant dans'}
+ else if(open){c=clk(el);lab=p.dist?'Chrono · touche « Fait » à l’arrivée':''}
+ else c=clk(Math.ceil(p.dur-el));
+ if(R.pz)lab='En pause';
+ set('rclk',c);set('rlab',lab);
+ const f=lead?0:open?(p.tgt?Math.min(1,el/p.tgt):p.ty==='test'?(el%60)/60:0):Math.min(1,el/p.dur);
+ $('rpbi').style.width=(f*100).toFixed(1)+'%';
+ const done=Math.max(0,(now-R.s0-R.pt)/1000);let rem=0,apx=false;
+ for(let j=R.i+1;j<R.P.length;j++){rem+=est(R.P[j]);if(!R.P[j].dur)apx=true}
+ rem+=Math.max(0,est(p)-Math.max(0,el));if(open)apx=true;
+ set('rtime',clk(done)+' · reste '+(apx?'≈\u00a0':'')+clk(rem));
+ $('rall').style.width=(100*done/Math.max(1,done+rem)).toFixed(1)+'%';
+ const mk=(R.pz?'z':'')+(open&&!lead?p.ty:'');            // bouton central
+ if(mk!==R.mk){R.mk=mk;const b=$('rmb');
+  b.innerHTML=R.pz?PLAY+'Reprendre':open&&!lead?(p.ty==='test'?'J’arrête':IOK+(p.dist?'Fait':'Suivant')):IPAUSE+'Pause';
+  b.setAttribute('aria-label',b.textContent)}
+ const ms=!AC||AC.state!=='running'?'Son coupé : touche l’écran pour le réactiver.':'';
+ set('rmsg',ms);
+}
+function cues(p,el){
+ const once=(k,f)=>{if(!R.cue.has(k)){R.cue.add(k);f()}},cd=(r,pre)=>[3,2,1].forEach(c=>{if(r<=c&&r>c-1)once(pre+c,SIG.pip)});
+ if(el<0){cd(-el,'l');return}
+ if(R.lead){R.lead=false;signal(p);persist()}
+ if(p.ty==='test'){const k=Math.floor(el/60);if(k>0&&el-k*60<2)once('k'+k,()=>{SIG.hi();later(()=>speak(skm(10+k*.5)),500)});cd(60-el%60,'t'+k+'-');return}
+ if(!p.dur){if(p.tgt&&el>=p.tgt&&el<p.tgt+2)once('g',SIG.tgt);return}
+ const r=p.dur-el;
+ if(p.dur>=8)cd(r,'p');
+ if(p.dur>=180&&r<=60&&r>56)once('m',()=>speak('Plus qu’une minute'));
+}
+function enter(how){                // nouvelle étape : how = auto (fin du temps), manual (boutons), start
+ const p=R.P[R.i];R.cue=new Set();R.lead=false;
+ if((how==='manual'||how==='start')&&(p.ty==='ef'||p.ty==='test')){R.t0=(R.pz||Date.now())+5000;R.lead=true;later(()=>speak(p.ty==='test'?'Le test démarre dans 5 secondes':'Effort dans 5 secondes'),150)}
+ update();
+ if(!R.lead)signal(p);
+ persist();
+}
+function tick(){
+ if(!R||R.mode!=='live')return;
+ if(!R.pz){
+  const now=Date.now();let p=R.P[R.i],moved=false;
+  while(p&&p.dur&&now-R.t0>=p.dur*1000){R.t0+=p.dur*1000;R.i++;moved=true;p=R.P[R.i]}
+  if(!p){finish(false);return}
+  if(moved)enter('auto');else cues(p,(now-R.t0)/1000);
+ }
+ paint();
+}
+function runStart(){
+ const now=Date.now();Object.assign(R,{mode:'live',i:0,s0:now,t0:now,pz:0,pt:0,vt:null});
+ drawLive();wake();R.iv=setInterval(tick,100);enter('start');
+}
+function jump(i){                   // passer / revenir : garde la pause si elle est en cours
+ const now=Date.now();if(R.pz){R.pt+=now-R.pz;R.pz=now}
+ R.i=i;R.t0=now;enter('manual');
+}
+function act(a){
+ if(!R)return;const now=Date.now();
+ if(a==='close')return closeRun();
+ if(a==='test'){audioOn();SIG.pip();setTimeout(SIG.pip,350);setTimeout(SIG.hi,700);setTimeout(()=>speak('Effort, 1 sur 8'),1400);return}
+ if(a==='start'){audioOn();return runStart()}
+ if(R.mode==='end'){
+  if(a==='log'){const k=R.k,mn=Math.max(1,Math.round(R.real/60)),wi=parseInt(k,10);closeRun();setTab('plan');sel=wi;edit=k;render();
+   setTimeout(()=>{const m=document.getElementById('lg-min-'+k);if(m&&!m.value)m.value=mn>=60?Math.floor(mn/60)+'h'+String(mn%60).padStart(2,'0'):mn;const f=document.querySelector('.lgf[data-k="'+k+'"]');if(f)f.scrollIntoView({block:'center'})},0);return}
+  if(a==='vmaset'&&R.vt){state.vma=R.vt;$('vma').value=state.vma;save();render();const b=RUN.querySelector('[data-r=vmaset]');if(b){b.disabled=true;b.textContent='VMA enregistrée : '+kmh(state.vma)+' km/h'}return}
+  return}
+ if(R.mode!=='live')return;
+ if(a==='stop'){const b=RUN.querySelector('[data-r=stop]');
+  if(R.arm&&now-R.arm<3000)return finish(true);
+  R.arm=now;b.classList.add('arm');b.textContent='Confirmer';setTimeout(()=>{if(R&&R.arm===now&&b.isConnected){b.classList.remove('arm');b.textContent='Terminer'}},3000);return}
+ const p=R.P[R.i],el=((R.pz||now)-R.t0)/1000;
+ if(a==='main'){
+  if(R.pz){R.pt+=now-R.pz;R.t0+=now-R.pz;R.pz=0;SIG.pip();persist();paint();return}
+  if(!p.dur&&el>=0){
+   if(p.ty==='test'){const k=Math.floor(el/60);R.vt=k>=1?10+(k-1)*.5:null}
+   if(R.i+1>=R.P.length)return finish(false);
+   return jump(R.i+1)}
+  R.pz=now;try{speechSynthesis.cancel()}catch(e){}persist();paint();return}
+ if(a==='skip'){if(R.i+1>=R.P.length)return finish(false);return jump(R.i+1)}
+ if(a==='prev'){return jump(el>3||R.i===0?R.i:R.i-1)}
+}
+function finish(early){
+ const now=R.pz||Date.now();stopTimers();unwake();
+ R.real=Math.max(0,(now-R.s0-R.pt)/1000);R.mode='end';persist();
+ SIG.end();setTimeout(()=>speak(early?'Séance arrêtée':'Séance terminée. Bravo !'),900);
+ const x=R.x,P=plan(x);
+ RUN.className='run';RUN.removeAttribute('data-ty');
+ RUN.innerHTML='<div class="rtop"><span class="rq sp" aria-hidden="true"></span><div class="rtt"><b>Minuteur</b></div><button class="rq" data-r="close">Fermer</button></div>'
+ +'<div class="rrd rend"><div class="rok">'+CHECK+'</div><h2>'+(early?'Séance arrêtée':'Séance terminée')+'</h2><p class="rsm">'+esc(x.t)+'</p>'
+ +'<div class="mx" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="m"><span>Durée</span><b>'+dx(R.real/60)+'</b><em>hors pauses</em></div><div class="m"><span>Prévu</span><b>'+(P?dur(P.min):'—')+'</b><em>'+(P&&P.km?'≈\u00a0'+km1(P.km)+' km':'')+'</em></div></div>'
+ +(R.vt?'<button class="btn tint wide" data-r="vmaset">Enregistrer ma VMA : '+kmh(R.vt)+' km/h</button><p class="rinfo">Dernier palier tenu une minute entière.</p>':'')
+ +'<button class="btn fill wide rgo" data-r="log">Saisir l’activité</button><p class="rinfo">La durée est déjà remplie ; ajoute la distance, ou importe ta capture Strava.</p></div>';
+}
+function persist(){try{if(R&&R.mode==='live')localStorage.setItem(RK,JSON.stringify({k:R.k,i:R.i,t0:R.t0,pz:R.pz,pt:R.pt,s0:R.s0,ld:R.lead,vt:R.vt}));else localStorage.removeItem(RK)}catch(e){}}
+
+RUN.addEventListener('click',e=>{
+ if(R&&R.mode==='live'&&(!AC||AC.state!=='running'||!WL))audioOn();   // n'importe quel toucher réactive le son et l'écran allumé
+ const b=e.target.closest('[data-r]');if(b&&!b.disabled)act(b.dataset.r)});
+RUN.addEventListener('change',e=>{const t=e.target;if(t.id==='ro-voice'){opt.voice=t.checked;saveOpt()}else if(t.id==='ro-solo'){opt.solo=t.checked;saveOpt()}});
+document.addEventListener('keydown',e=>{if(!R||RUN.hidden||R.mode!=='live'||e.target.closest('input,select,textarea,button'))return;
+ if(e.key===' '){e.preventDefault();act('main')}else if(e.key==='ArrowRight')act('skip');else if(e.key==='ArrowLeft')act('prev')});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&R&&R.mode==='live'){wake();tick()}});
+if(window.speechSynthesis)try{speechSynthesis.addEventListener('voiceschanged',()=>{VO=null})}catch(e){}
+// Séance en cours quand l'appli a été fermée : on la reprend là où elle en est.
+(()=>{let s=null;try{s=JSON.parse(localStorage.getItem(RK)||'null')}catch(e){}
+ if(!s)return;const x=findSes(s.k),P=x?phases(x):[];
+ if(!x||!(s.i<P.length)||Date.now()-s.s0>5*3600e3){try{localStorage.removeItem(RK)}catch(e){}return}
+ R={k:s.k,x,P,mode:'live',i:s.i,t0:s.t0,pz:s.pz||0,pt:s.pt||0,s0:s.s0,lead:!!s.ld,vt:s.vt||null,cue:new Set()};
+ drawLive();show();update();R.iv=setInterval(tick,100);tick();
 })();
 }
 </script>
