@@ -386,6 +386,7 @@ html.runon,html.runon body{overflow:hidden}
      <div class="in"><ul>
       <li>« Saisir l’activité faite » garde la date, la durée, la distance, le D+, le ressenti et le lien Strava. Les objectifs affichent alors l’écart avec le prévu.</li>
       <li><b>Minuteur :</b> « Lancer le minuteur », sur une séance de tapis, de piste ou de côtes, enchaîne les étapes à ta place. Avant chaque changement, il fait 3 bips courts puis un long, et annonce l’étape à voix haute. Sur iPhone, une appli web ne peut pas faire vibrer le téléphone : garde l’appli ouverte, l’écran reste allumé pendant la séance.</li>
+      <li><b>Montre :</b> « Copier pour la montre », sous le déroulé d’une séance, copie la séance au format d’intervals.icu. Colle-la dans son éditeur de séance. L’envoi de toutes les séances d’un coup se règle dans Réglages → Montre.</li>
       <li id="impinfo">« Importer » remplit les valeurs depuis une capture d’écran Strava (lue par Claude) ou un fichier GPX (calculé sur ton téléphone). Vérifie-les avant d’enregistrer.</li>
      </ul></div>
     </details>
@@ -439,6 +440,14 @@ html.runon,html.runon body{overflow:hidden}
    <p class="sett">VMA : mets le résultat de ton test, toutes les vitesses et allures se recalculent. Date : pas encore officielle ; si elle change, le plan de 35 semaines se recale.</p>
    <p class="sett" id="status">Progression enregistrée sur cet appareil.</p>
    <p class="sett" id="bkst" aria-live="polite"></p>
+
+   <h2 class="sec">Montre</h2>
+   <div class="grp set" id="icu">
+    <label class="fr" for="icuk"><span>Clé API intervals.icu</span><input type="password" id="icuk" placeholder="Colle ta clé ici" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+    <div class="rst bk"><button class="btn tint" id="icus">Envoyer mes séances à venir</button></div>
+   </div>
+   <p class="sett">Une montre Suunto n’importe pas de fichier d’entraînement : elle reçoit ses séances d’intervals.icu (gratuit). Sur intervals.icu, relie ton compte Suunto et coche « Upload planned workouts » dans Settings. Copie ensuite ta clé API (Settings → Developer Settings) et colle-la ici. L’appli y envoie tes séances de tapis, de piste et de côtes, et intervals.icu les transmet à la montre une semaine à l’avance. Renvoie-les si tu changes ta VMA. La clé reste sur cet appareil et n’entre pas dans les sauvegardes.</p>
+   <p class="sett" id="icust" aria-live="polite"></p>
   </section>
  </div>
 </div>
@@ -671,7 +680,7 @@ function wo(x){
   h+='</div>';
  });
  const hasTr=S.some(s=>s.tr);
- return h+'</div><p class="foot">'+(hasTr?'Transition : 15 s pour que le tapis change de vitesse et de pente ; chaque répétition repart pile sur la minute. ':'')+(o?'Dehors, l’allure en côte dépend de la pente : garde surtout l’effort Z3. ':'')+'Calculé pour une VMA de '+kmh(state.vma)+' km/h · <button class="lk" data-act="vma">Modifier</button></p>';
+ return h+'</div><p class="foot">'+(hasTr?'Transition : 15 s pour que le tapis change de vitesse et de pente ; chaque répétition repart pile sur la minute. ':'')+(o?'Dehors, l’allure en côte dépend de la pente : garde surtout l’effort Z3. ':'')+'Calculé pour une VMA de '+kmh(state.vma)+' km/h · <button class="lk" data-act="vma">Modifier</button> · <button class="lk" data-act="icu" data-k="'+x.key+'">Copier pour la montre</button></p>';
 }
 function pwo(x){
  const S=psegs(x),T=tot(S);
@@ -685,7 +694,7 @@ function pwo(x){
   if(r)h+=srow2('rc','Récup',['trot'],L4(ft(r.min),DST(r.km),SPD(r.v),PAC(r.v)));
   h+='</div>';
  });
- return h+'</div><p class="foot">Allures calculées pour une VMA de '+kmh(state.vma)+' km/h · <button class="lk" data-act="vma">Modifier</button></p>';
+ return h+'</div><p class="foot">Allures calculées pour une VMA de '+kmh(state.vma)+' km/h · <button class="lk" data-act="vma">Modifier</button> · <button class="lk" data-act="icu" data-k="'+x.key+'">Copier pour la montre</button></p>';
 }
 function plan(x){const V=state.vma;
  if(x.k==='t'||x.k==='q'){const r=tap(x);return {min:r.m,km:sdist(x),dp:r.dp}}
@@ -793,6 +802,7 @@ $('list').addEventListener('click',e=>{
  const act=e.target.closest('[data-act]');
  if(act){const a=act.dataset.act;
   if(a==='run'){openRun(act.dataset.k);return}
+  if(a==='icu'){icuCopy(act);return}
   if(a==='vma'){setTab('ref');const s=$('set');s.scrollIntoView({block:'center'});$('vma').focus({preventScroll:true});return}
   if(a==='log'){edit=act.dataset.k;render();setTimeout(()=>{const el=document.getElementById('lg-min-'+edit);if(el)el.focus()},0);return}
   if(a==='imp'){const fi=act.closest('.lgf').querySelector('input[type=file]');if(fi)fi.click();return}
@@ -998,6 +1008,76 @@ if('serviceWorker' in navigator&&window.self===window.top&&(location.protocol===
   },e=>{clearTimeout(to);status('err')});
  }catch(e){ref=null;status('local')}
 })();
+
+/* ---------- Montre : séances au format intervals.icu ----------
+   La Suunto n'importe pas de fichier d'entraînement. intervals.icu reçoit les séances (texte de son éditeur,
+   ou par son API) puis les envoie à la montre en guides SuuntoPlus. Pas de chiffres dans les intitulés
+   d'étape : un « 10% » y serait pris pour une intensité. « m » veut dire minutes ; les mètres s'écrivent « mtr ». */
+const ICK='trail100-icu';
+const icuDur=m=>{const s=Math.round(m*60);return s<60?s+'s':s%60?Math.floor(s/60)+'m'+s%60+'s':s/60+'m'};
+const icuPace=(v,w)=>{const a=pace(v*(1-w)),b=pace(v*(1+w));return (a===b?a:a+'-'+b)+'/km Pace'};
+const icuDist=km=>km<.995?Math.round(km*1000)+'mtr':String(Math.round(km*100)/100)+'km';
+function icuText(x){
+ const V=state.vma,o=x.out,L=[],st=(cue,m,v,w)=>L.push('- '+cue+' '+icuDur(m)+' '+icuPace(v,w)),blk=()=>{if(L.length&&L[L.length-1]!=='')L.push('')};
+ L.push(x.t+' · '+(x.k==='t'?'tapis':x.k==='pi'?'piste':'côtes dehors')+' · VMA '+kmh(V)+' km/h');
+ if(x.k==='t')L.push('Vitesses et pentes à régler sur le tapis : voir le déroulé dans l’appli Trail 100 km.');
+ if(o)L.push('Dehors en côte : l’allure dépend de la pente, fie-toi surtout à l’effort.');
+ L.push('');
+ if(x.k==='pi'){
+  psegs(x).forEach(s=>{
+   if(s.ty==='note'){if(s.min)st('Consigne',s.min,V*.65,.05);return}
+   if(s.ty==='one'){st(s.cls==='wu'?'Échauffement':s.cls==='cd'?'Calme':'Trot',s.min,s.v,.04);return}
+   const e=s.eff,r=s.rec;blk();L.push('Série '+s.n+'x');
+   L.push('- Effort '+(e.ex?icuDist(e.km):icuDur(e.min))+' '+icuPace(e.v,.02));
+   if(r)st('Récup',r.min,r.v,.05);
+   L.push('');
+  });
+ }else{
+  const S=segs(x);
+  S.forEach((s,i)=>{
+   if(s.ty==='note'){if(s.min)st('Consigne',s.min,V*.65,.05);return}
+   if(s.ty==='test'){L.push('- Test paliers '+icuDur(s.min)+' ramp '+pace(10)+'-'+pace(V)+'/km Pace');return}
+   if(s.ty==='one'){const Q=Z[s.z];st(s.z==='CD'?'Calme':s.z==='WK'?'Marche':s.z==='Z1'&&i===0&&S.length>1?'Échauffement':S.length===1?(Q.w?'Marche':'Footing'):(Q.w?'Marche rapide':'Bloc'),s.min,s.v,o?.06:.03);return}
+   const e=s.eff,r=s.rec,Qe=Z[e.z];blk();L.push('Série '+s.n+'x');
+   st(Qe.w?'Marche rapide':'Effort',e.min,e.v,o?.06:.02);
+   if(s.tr)L.push('- Transition 15s '+icuPace(r.v,.05));
+   if(r)st('Récup',r.min,r.v,.05);
+   L.push('');
+  });
+ }
+ while(L[L.length-1]==='')L.pop();
+ return L.join('\n');
+}
+const icuKey=()=>{try{return localStorage.getItem(ICK)||''}catch(e){return ''}};
+function icuDay(x){const d=(x.day||K[x.k][1]||'').toLowerCase();const i=['lun','mar','mer','jeu','ven','sam','dim'].findIndex(j=>d.startsWith(j));return i<0?1:i}
+async function icuCopy(b){
+ const x=findSes(b.dataset.k);if(!x)return;const txt=icuText(x);let ok=false;
+ try{await navigator.clipboard.writeText(txt);ok=true}catch(e){
+  try{const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(e2){}}
+ const t=b.textContent;b.textContent=ok?'Copié':'Copie impossible';setTimeout(()=>{if(b.isConnected)b.textContent=t},2200);
+}
+async function icuSend(){
+ const key=icuKey().trim(),st=$('icust'),btn=$('icus');
+ if(!key){st.textContent='Colle d’abord ta clé API intervals.icu.';$('icuk').focus();return}
+ const t0=today(),s0=start(),ev=[];
+ WK.forEach((wk,wi)=>{if(wi<cur)return;wk.ses.forEach(x=>{
+  if(!x.steps||state.done[x.key])return;
+  let d=add(s0,wi*7+icuDay(x));if(d<t0)d=t0;
+  ev.push({category:'WORKOUT',type:'Run',name:x.t,start_date_local:iso(d)+'T00:00:00',description:icuText(x),external_id:'trail100-'+x.key});
+ })});
+ if(!ev.length){st.textContent='Aucune séance de tapis, de piste ou de côtes à venir.';return}
+ btn.disabled=true;st.textContent='Envoi en cours…';
+ try{
+  const r=await fetch('https://intervals.icu/api/v1/athlete/0/events/bulk?upsert=true',{method:'POST',headers:{'Authorization':'Basic '+btoa('API_KEY:'+key),'Content-Type':'application/json'},body:JSON.stringify(ev)});
+  if(r.status===401||r.status===403)st.textContent='Clé API refusée par intervals.icu : vérifie-la dans Settings → Developer Settings.';
+  else if(!r.ok)st.textContent='intervals.icu a répondu une erreur ('+r.status+'). Réessaie plus tard.';
+  else st.textContent=ev.length+' séance'+(ev.length>1?'s envoyées':' envoyée')+' dans ton calendrier intervals.icu (du '+fmt(new Date(ev[0].start_date_local))+' au '+fmt(new Date(ev[ev.length-1].start_date_local))+'). La montre reçoit celles de la semaine qui vient.';
+ }catch(e){st.textContent='Envoi impossible depuis cette page (pas de réseau, ou le navigateur a bloqué l’échange). Tu peux copier chaque séance avec « Copier pour la montre », puis la coller dans intervals.icu.'}
+ btn.disabled=false;
+}
+$('icuk').value=icuKey();
+$('icuk').addEventListener('change',e=>{try{const v=e.target.value.trim();if(v)localStorage.setItem(ICK,v);else localStorage.removeItem(ICK)}catch(err){}$('icust').textContent=e.target.value.trim()?'Clé enregistrée sur cet appareil.':'Clé effacée.'});
+$('icus').addEventListener('click',()=>{const v=$('icuk').value.trim();try{if(v)localStorage.setItem(ICK,v)}catch(e){}icuSend()});
 
 /* ---------- Minuteur de séance ----------
    Le temps se calcule depuis l'heure de début de chaque étape (pas en comptant des tics) :
