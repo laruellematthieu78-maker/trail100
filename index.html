@@ -371,7 +371,7 @@ html.runon,html.runon body{overflow:hidden}
      <summary>Tapis, piste et D+</summary>
      <div class="in"><ul>
       <li><b>Tapis :</b> 1 % = plat. Ne te tiens pas aux barres ; à 15 %, marche vite, mains sur les cuisses comme avec des bâtons.</li>
-      <li><b>Transitions :</b> dans une série, la pente ne bouge pas : tu ne changes que la vitesse, et tu récupères en marchant dans la pente. La pente se règle deux fois par séance, au début de la série et au retour au calme. Le tapis met 10 à 15 s à changer de vitesse : chaque série prévoit 15 s de transition après l’effort, calées pour que chaque répétition reparte pile sur la minute.</li>
+      <li><b>Transitions :</b> dans une série, un seul réglage change. <b>Pente fixe :</b> tu ralentis et tu récupères en marchant dans la pente. <b>Vitesse fixe :</b> tu gardes la vitesse et tu récupères en trottinant à 1 %. Les deux alternent d’une séance à l’autre ; les côtes courtes restent à pente fixe. Chaque série prévoit 15 s de transition après l’effort, calées pour que chaque répétition reparte pile sur la minute.</li>
       <li><b>Vitesses du tapis :</b> calculées depuis ta VMA et la pente, avec un modèle approché. Si ton cardio sort de la zone, ajuste de 0,2 à 0,5 km/h.</li>
       <li><b>Piste :</b> allures et temps de passage calculés depuis ta VMA. Pas de stade ? Une portion plate et mesurée, dans un parc ou sur un quai, fait l’affaire.</li>
       <li><b>Sorties longues :</b> la durée et le D+ sont les vrais objectifs ; la distance affichée est une fourchette, qui dépend du terrain.</li>
@@ -468,7 +468,7 @@ const P=[
  {c:'orange',n:'Spécifique trail',s:'Spécif.',g:'Surtout du tapis en pente raide, un peu de piste pour garder du rythme, D+ le week-end.'},
  {c:'pink',n:'Pic',s:'Pic',g:'Les plus grosses sorties, idéalement en montagne, avec une course test début juin.'},
  {c:'indigo',n:'Affûtage',s:'Affût.',g:'Arriver frais : moins de volume, même nombre de séances.'}];
-const Z={Z1:{p:.65,l:'Z1'},CD:{p:.6,l:'calme'},TR:{p:.5,l:'trot'},WK:{v:5,l:'marche'},WP:{wp:1,l:'marche'},Z2W:{p:.72,l:'Z2',w:1},Z12W:{p:.68,l:'Z1–Z2',w:1},Z3:{p:.85,l:'Z3'},Z3P:{p:.91,l:'Z3–Z4'},Z4:{p:.97,l:'Z4'}};
+const Z={Z1:{p:.65,l:'Z1'},CD:{p:.6,l:'calme'},TR:{p:.5,l:'trot'},WK:{v:5,l:'marche'},WP:{wp:1,l:'marche'},FX:{p:.65,l:'trot'},Z2W:{p:.72,l:'Z2',w:1},Z12W:{p:.68,l:'Z1–Z2',w:1},Z3:{p:.85,l:'Z3'},Z3P:{p:.91,l:'Z3–Z4'},Z4:{p:.97,l:'Z4'}};
 const ZT=[['Z1','On parle sans effort','65–75 %',.6,.7],['Z2','Phrases courtes','75–85 %',.75,.8],['Z3','Quelques mots','85–90 %',.83,.88],['Z4','Impossible de parler','&gt; 92 %',.95,1]];
 const t=(ti,steps,d)=>({k:'t',t:ti,steps,d:d||''});
 const s=(k,ti,d,m,dp,day,fl,fs)=>({k,t:ti,d:d||'',m:m||0,dp:dp||0,day,fl,fs});
@@ -519,8 +519,11 @@ const WK=[
 
 const OB={'Semi ou trail 20–25 km':[['Distance','20–25 km'],['Durée','≈ 1h35–2h30'],['Objectif','faire le point'],['Statut','facultatif']],'Trail 40–50 km':[['Distance','40–50 km'],['D+','2 000–2 500 m'],['Durée','≈ 6–8 h'],['Effort','Z1–Z2']],'Trail 60–80 km':[['Distance','60–80 km'],['D+','3 500–4 500 m'],['Durée','≈ 11–14 h'],['Effort','allure MXTREME']],'MXTREME 102 km':[['Distance','102 km'],['D+','7 000 m'],['Barrière','33 h (2026)'],['Départ','Bex, 7h (2026)']]};
 WK.forEach(wk=>wk.ses.forEach(x=>{if(OB[x.t])x.ob=OB[x.t]}));
-// Tapis : dans une série, la pente reste fixe et la récup se fait en marchant ; seule la vitesse change.
-WK.forEach(wk=>wk.ses.forEach(x=>{if(x.k==='t')x.steps=x.steps.map(q=>Array.isArray(q)&&q[0]>1&&q[4]&&q[5]!==q[2]?[q[0],q[1],q[2],q[3],q[4],q[2],'WP']:q)}));
+// Tapis : dans une série, un seul réglage change. Une séance sur deux à vitesse fixe (la pente redescend à 1 %), l'autre à pente fixe (récup en marchant).
+// Les efforts d'1 min ou moins restent à pente fixe : la récup est trop courte pour faire descendre puis remonter le tapis.
+{let alt=false;WK.forEach(wk=>wk.ses.forEach(x=>{if(x.k!=='t')return;const m=x.steps.find(q=>Array.isArray(q)&&q[0]>1&&q[4]&&q[5]!==q[2]);if(!m)return;
+ if(m[1]>1){alt=!alt;x.fx=alt?'v':'g'}else x.fx='g';
+ x.steps=x.steps.map(q=>q===m?[q[0],q[1],q[2],q[3],q[4],x.fx==='v'?1:q[2],x.fx==='v'?'FX':'WP']:q)}))}
 const N=WK.length,DEF='2027-07-24',DAY=864e5;
 const fixRace=r=>(!r||r==='2027-08-21')?DEF:r;
 const FL=[];WK.forEach((wk,i)=>wk.ses.forEach(x=>{if(x.fl)FL.push([i,x.fl,x.fs])}));
@@ -563,7 +566,7 @@ function segs(x){
   if(!Array.isArray(q)){if(q.test){const ts=tst();out.push({ty:'test',min:ts.m,km:ts.km,dp:0})}else out.push({ty:'note',txt:q.txt,min:q.m||0,km:0,dp:0});return}
   const [n,d,g,z,rd,rg,rz]=q,v=r1(spd(z,g)),e={min:d,g,v,z,km:d/60*v,dp:g>=3?d/60*v*10*g:0};
   if(n>1&&rd){
-   const rv=r1(spd(rz,rg));let C=null,r=rd,tr=null;
+   const rv=rz==='FX'?v:r1(spd(rz,rg));let C=null,r=rd,tr=null;
    if(isT){C=Math.round(d+rd);if(C-d-TRS<.5)C=Math.ceil(d+TRS+.5);r=C-d-TRS;const tv=(v+rv)/2,tg=(g+rg)/2;tr={min:TRS,km:TRS/60*tv,dp:tg>=3?TRS/60*tv*10*tg:0}}
    const rc={min:r,g:rg,v:rv,z:rz,km:r/60*rv,dp:rg>=3?r/60*rv*10*rg:0};
    out.push({ty:'rep',n,C,eff:e,tr,rec:rc,min:n*(d+(tr?TRS:0))+(n-1)*r,km:n*(e.km+(tr?tr.km:0))+(n-1)*rc.km,dp:n*(e.dp+(tr?tr.dp:0))+(n-1)*rc.dp});
@@ -675,14 +678,14 @@ function wo(x){
    else{nm=Q.w?'Marche rapide en montée':'Bloc continu';cls='ef'}
    h+=srow2(cls,nm,[zl],L4(ft(s.min),PEN(s.g),SPD(s.v),PAC(s.v)));return}
   const e=s.eff,r=s.rec,Qe=Z[e.z];
-  h+='<div class="rep"><div class="rph">'+RIC+'<b>Série × '+s.n+'</b><span class="sr">'+dur(s.min)+'</span></div><p class="rps">'+(s.C?'1 répétition toutes les '+s.C+' min · ':'')+'≈\u00a0'+fdist(s.km)+' au total</p>';
+  h+='<div class="rep"><div class="rph">'+RIC+'<b>Série × '+s.n+'</b><span class="sr">'+dur(s.min)+'</span></div><p class="rps">'+(x.fx?(x.fx==='v'?'<b>Vitesse fixe, la pente change</b><br>':'<b>Pente fixe, la vitesse change</b><br>'):'')+(s.C?'1 répétition toutes les '+s.C+' min · ':'')+'≈\u00a0'+fdist(s.km)+' au total</p>';
   h+=srow2('ef',Qe.w?'Marche rapide':'Effort',[Qe.l],L4(ft(e.min),PEN(e.g),SPD(e.v),PAC(e.v)));
-  if(s.tr)h+=srow2('tr','Transition',[],L4('15\u00a0s',e.g!==r.g?CEL('g',e.g+' → '+r.g,'%',SLP):PEN(r.g),CEL('v',kmh(e.v)+' → '+kmh(r.v),'km/h')).replace('class="cl"','class="cl wr"'));
+  if(s.tr)h+=srow2('tr','Transition',[],L4('15\u00a0s',e.g!==r.g?CEL('g',e.g+' → '+r.g,'%',SLP):PEN(r.g),CEL('v',e.v===r.v?kmh(r.v):kmh(e.v)+' → '+kmh(r.v),'km/h')).replace('class="cl"','class="cl wr"'));
   if(r)h+=srow2('rc','Récup',[Z[r.z].l,o?'descente':''],L4(ft(r.min),o?DOWN:PEN(r.g),SPD(r.v),PAC(r.v)));
   h+='</div>';
  });
  const hasTr=S.some(s=>s.tr);
- return h+'</div><p class="foot">'+(hasTr?'Garde la même pente pendant toute la série, change seulement la vitesse. Transition : 15 s pour que le tapis ralentisse ; chaque répétition repart pile sur la minute. ':'')+(o?'Dehors, l’allure en côte dépend de la pente : garde surtout l’effort Z3. ':'')+'Calculé pour une VMA de '+kmh(state.vma)+' km/h · <button class="lk" data-act="vma">Modifier</button> · <button class="lk" data-act="icu" data-k="'+x.key+'">Copier pour la montre</button></p>';
+ return h+'</div><p class="foot">'+(hasTr?(x.fx==='v'?'Vitesse fixe : ne touche qu’à la pente. Remonte-la 10 à 15 s avant l’effort suivant. ':x.fx==='g'?'Pente fixe : ne touche qu’à la vitesse. ':'')+'Transition : 15 s pour que le tapis change de réglage ; chaque répétition repart pile sur la minute. ':'')+(o?'Dehors, l’allure en côte dépend de la pente : garde surtout l’effort Z3. ':'')+'Calculé pour une VMA de '+kmh(state.vma)+' km/h · <button class="lk" data-act="vma">Modifier</button> · <button class="lk" data-act="icu" data-k="'+x.key+'">Copier pour la montre</button></p>';
 }
 function pwo(x){
  const S=psegs(x),T=tot(S);
@@ -1129,11 +1132,12 @@ function phases(x){
    for(let i=1;i<=s.n;i++){
     const b={i,n:s.n,si,sn};
     out.push(Object.assign({ty:'ef',name:Qe.w?'Marche rapide':'Effort',zl:Qe.l,dur:sec(e.min),v:e.v,g:e.g},b));
-    if(s.tr)out.push(Object.assign({ty:'tr',sg:!!r&&r.g===e.g,name:'Transition',dur:15,v:r?r.v:e.v,g:r?r.g:e.g},b));
+    if(s.tr)out.push(Object.assign({ty:'tr',name:'Transition',dur:15,v:r?r.v:e.v,g:r?r.g:e.g},b));
     if(r&&i<s.n)out.push(Object.assign({ty:'rc',name:'Récup',zl:Z[r.z].l,dur:sec(r.min),v:r.v,g:r.g},b));
    }
   });
-  out.forEach((p,j)=>{const q=out[j+1];if(p.ty==='tr'&&q&&q.v){p.sg=p.sg&&q.g===p.g;p.v=q.v;p.g=q.g}});   // la transition mène à l'étape suivante
+  out.forEach((p,j)=>{const q=out[j+1];if(p.ty==='tr'&&q&&q.v){p.v=q.v;p.g=q.g}});   // la transition mène à l'étape suivante
+  out.forEach((p,j)=>{const q=out[j-1];if(q&&p.v){p.sv=q.v===p.v;p.sg=q.g===p.g}});   // n'annoncer que le réglage qui change
  }
  return out.filter(p=>p.dur>0||p.dist||p.ty==='test'||p.ty==='nt');
 }
@@ -1177,13 +1181,13 @@ function unwake(){try{if(WL)WL.release()}catch(e){}WL=null}
 
 /* Annonces */
 function ann(p){
- const tap=R.x.k==='t',first=!p.n||p.i===1;let t;
+ const tap=R.x.k==='t';let t;
  if(p.ty==='test')return 'Test. 10 kilomètres-heure';
  if(p.ty==='tr')t='Transition';
  else if(p.ty==='ef'&&p.n>1)t=(p.i===1&&p.sn>1?'Série '+p.si+'. ':'')+(p.dist?p.dist+' mètres':'Effort')+', '+p.i+' sur '+p.n;
  else if(p.ty==='rc'&&p.n)t='Récup';
  else t=p.name+(p.dur>=60?', '+sdur(p.dur):'');
- if(tap&&p.v&&p.ty!=='nt'&&(p.ty==='tr'||first&&!(p.ty==='rc'&&p.n)))t+='. '+skm(p.v)+((p.g>1||p.ty==='tr')&&!p.sg?', pente '+p.g+' pour cent':'');
+ if(tap&&p.v&&p.ty!=='nt'&&!(p.sv&&p.sg))t+='. '+[p.sv?'':skm(p.v),p.sg?'':'pente '+p.g+' pour cent'].filter(Boolean).join(', ');
  return t}
 function signal(p){(p.ty==='ef'||p.ty==='test'?SIG.hi:SIG.lo)();later(()=>speak(ann(p)),650);const v=RUN.querySelector('.vh');if(v)v.textContent=ann(p)}
 
